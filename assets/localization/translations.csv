@@ -274,6 +274,11 @@ login_to_view_bookings,Войдите чтобы увидеть брониров
 account_deleted_info,Аккаунт удалён. Вы вошли как гость.,Akkaunt o'chirildi. Siz mehmon sifatida kiryapsiz.,Account deleted. You're browsing as a guest.
 retry,Повторить,Qayta urinish,Retry
 notifications_empty_sub,"У вас пока нет уведомлений, они появятся здесь скоро","Sizda hozircha bildirishnomalar yo'q, ular tez orada shu yerda paydo bo'ladi","You have no notifications yet, they will appear here soon"
+notifications_title,Уведомления,Bildirishnomalar,Notifications
+notifications_empty,Уведомлений нет,Bildirishnomalar yo'q,No notifications
+notifications_mark_all_read,Прочитать все,Barchasini o'qish,Mark all read
+notification_today,Сегодня,Bugun,Today
+notification_yesterday,Вчера,Kecha,Yesterday
 coupon_pay_method_label,Способ оплаты,To'lov usuli,Payment method
 promo_hint,Введите промокод,Promokodni kiriting,Enter promo code
 promo_apply,Применить,Qo'llash,Apply

@@ -158,16 +158,15 @@ class _NewCoinsPageState extends State<NewCoinsPage> {
   /// pushed with `pushWidget` (see `showTariffsIntro`).
   void _close([bool? result]) => Navigator.of(context).maybePop(result);
 
-  /// Extra packs are shown only to someone who may buy them — a locked shelf
-  /// is a row of things the buyer cannot have.
-  List<NewCoinPack> get _extras =>
-      _catalogue.canBuyExtras ? _catalogue.extra : const [];
-
-  /// Every pack on offer, in carousel order. For a top-up, only the packs
-  /// that cover the gap — see [NewCoinCatalogue.topUpPacks].
+  /// The shelf, in carousel order — the tariffs, which are the main packs
+  /// alone. Extra packs are a top-up, not a tariff: they are offered in the
+  /// hand-off from a booking that is short, never browsed here.
+  ///
+  /// For that top-up, only the packs covering the gap — see
+  /// [NewCoinCatalogue.topUpPacks], which still reaches for the extras.
   List<NewCoinPack> get _shelf => widget.topUpFor != null
       ? _catalogue.topUpPacks(widget.topUpFor!)
-      : [..._catalogue.main, ..._extras];
+      : _catalogue.main;
 
   /// Brings the carousel to the selected pack once it has been laid out — the
   /// top-up hand-off opens on a pack that is rarely the first card.

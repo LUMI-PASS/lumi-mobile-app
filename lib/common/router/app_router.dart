@@ -154,6 +154,7 @@ class AppRouter extends _$AppRouter {
     AutoRoute(page: ProfileDetailRoute.page),
     AutoRoute(page: ChildDetailRoute.page),
     AutoRoute(page: AddChildRoute.page),
+    AutoRoute(page: ChangeLanguageRoute.page),
     AutoRoute(page: SearchDiscoveryRoute.page),
     AutoRoute(page: BranchesMapRoute.page),
     AutoRoute(page: AttendanceHistoryRoute.page),

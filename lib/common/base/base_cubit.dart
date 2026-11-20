@@ -92,7 +92,7 @@ abstract class BaseCubit<BUILDABLE, LISTENABLE>
       if (invokeOnError != null) invoke(invokeOnError(e));
       if (onErrorData != null) onErrorData(e);
     } finally {
-      if (buildOnDone != null) build((buildable) => buildOnDone());
+      if (buildOnDone   != null) build((buildable) => buildOnDone());
       if (invokeOnDone != null) invoke(invokeOnDone());
     }
   }
