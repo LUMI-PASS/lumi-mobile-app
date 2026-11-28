@@ -206,7 +206,10 @@ class _EventViewState extends State<_EventView> {
                       style: AppText.bold18.copyWith(
                           color: c.textPrimary, fontSize: 22.sp, height: 1.2),
                     ),
-                    if (e.dates.isNotEmpty || age != null || price != null) ...[
+                    if (e.dates.isNotEmpty ||
+                        age != null ||
+                        price != null ||
+                        e.languages.isNotEmpty) ...[
                       SizedBox(height: 12.h),
                       Wrap(
                         spacing: 6.w,
@@ -219,6 +222,15 @@ class _EventViewState extends State<_EventView> {
                             ),
                           if (age != null) _Pill(text: age),
                           if (price != null) _Pill(text: price),
+                          if (e.languages.isNotEmpty)
+                            _Pill(
+                              text: 'family_events_language'.tr(args: [
+                                e.languages
+                                    .map(
+                                        (l) => 'family_events_language_$l'.tr())
+                                    .join(', '),
+                              ]),
+                            ),
                         ],
                       ),
                     ],

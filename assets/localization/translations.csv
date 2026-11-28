@@ -959,6 +959,10 @@ new_coins_tx_shop_refund,Возврат за отменённый заказ,Bek
 new_coins_refunded,Возвращено,Qaytarildi,Refunded
 family_events_title,Ближайшие мероприятия,Yaqinlashayotgan tadbirlar,Upcoming events
 family_events_free,Бесплатно,Bepul,Free
+family_events_language,Язык: {},Tili: {},Language: {}
+family_events_language_uz,узбекский,o‘zbek,Uzbek
+family_events_language_ru,русский,rus,Russian
+family_events_language_en,английский,ingliz,English
 family_events_price_from,От {} сум,{} so‘mdan,From {} UZS
 family_events_booking,Как записаться,Qanday yozilish,Booking information
 family_events_link_error,Не удалось открыть ссылку,Havolani ochib bo‘lmadi,Could not open the link

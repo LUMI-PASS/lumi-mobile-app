@@ -15,6 +15,7 @@ class FamilyEvent {
     required this.bookingUrl,
     required this.sourceUrl,
     required this.bookingPhone,
+    this.languages = const [],
   });
 
   final String id;
@@ -32,6 +33,10 @@ class FamilyEvent {
   final Uri? bookingUrl;
   final Uri? sourceUrl;
   final String? bookingPhone;
+
+  /// Languages the event is held in (`uz`, `ru`, `en`) — not the language of
+  /// this text. Empty when the organiser did not say.
+  final List<String> languages;
 
   static FamilyEvent? tryFromJson(Object? data) {
     if (data is! Map) return null;
@@ -76,6 +81,12 @@ class FamilyEvent {
       bookingUrl: _webLink(data['booking_url']),
       sourceUrl: _webLink(data['source_url']),
       bookingPhone: _text(data['booking_phone']),
+      languages: [
+        for (final l in (data['event_languages'] is List
+            ? data['event_languages'] as List
+            : const []))
+          if (l is String && const {'uz', 'ru', 'en'}.contains(l)) l,
+      ],
     );
   }
 

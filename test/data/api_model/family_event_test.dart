@@ -32,4 +32,13 @@ void main() {
     );
     expect(FamilyEvent.tryFromJson({...event, 'visible_until': null}), isNull);
   });
+
+  test('keeps only known event languages', () {
+    expect(FamilyEvent.tryFromJson(event)!.languages, isEmpty);
+    final parsed = FamilyEvent.tryFromJson({
+      ...event,
+      'event_languages': ['uz', 'ru', 'xx', 3],
+    })!;
+    expect(parsed.languages, ['uz', 'ru']);
+  });
 }
