@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lumi_pass/common/gen/assets.gen.dart';
 import 'package:lumi_pass/common/styles/app_color_scheme.dart';
+import 'package:lumi_pass/common/styles/app_colors.dart';
 import 'package:lumi_pass/common/styles/app_gradients.dart';
 import 'package:lumi_pass/common/styles/app_text_styles.dart';
 import 'package:lumi_pass/common/utils/image_url.dart';
@@ -264,7 +265,9 @@ class _EventViewState extends State<_EventView> {
                   ),
                 ),
               ],
-              if (e.venue != null || e.address != null) ...[
+              if (e.venue != null ||
+                  e.address != null ||
+                  e.bookingPhone != null) ...[
                 SizedBox(height: 12.h),
                 DetailCard(
                   c: c,
@@ -290,6 +293,24 @@ class _EventViewState extends State<_EventView> {
                           e.address!,
                           style: AppText.regular14
                               .copyWith(color: c.textSecondary),
+                        ),
+                      ],
+                      // The number itself, not only behind the booking
+                      // button: parents want to see and save it. Same row as
+                      // the venue phones on the class detail page.
+                      if (e.bookingPhone != null) ...[
+                        if (e.venue != null || e.address != null)
+                          SizedBox(height: 10.h),
+                        _PhoneRow(
+                          phone: e.bookingPhone!,
+                          onTap: () => _openEventLink(
+                            context,
+                            Uri(
+                              scheme: 'tel',
+                              path: e.bookingPhone!
+                                  .replaceAll(RegExp(r'[^\d+]'), ''),
+                            ),
+                          ),
                         ),
                       ],
                     ],
@@ -551,6 +572,49 @@ String formatFamilyEventDate(
     String languageCode, ({DateTime date, String? time}) entry) {
   final date = DateFormat.MMMd(languageCode).format(entry.date);
   return entry.time == null ? date : '$date · ${entry.time}';
+}
+
+/// A phone number as a tappable row — a port of `_VenuePhoneRow` on the class
+/// detail page. Drawn as the organiser wrote it; only the `tel:` link strips it.
+class _PhoneRow extends StatelessWidget {
+  const _PhoneRow({required this.phone, required this.onTap});
+
+  final String phone;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+        decoration: BoxDecoration(
+          color: c.control,
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.call_rounded, size: 18.w, color: AppColors.brandPurple),
+            10.horizontalSpace,
+            Expanded(
+              child: Text(
+                phone,
+                style: AppText.medium14.copyWith(color: c.textPrimary),
+              ),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: 20.w,
+              color: c.textSecondary,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 Future<void> _openEventLink(BuildContext context, Uri uri) async {
