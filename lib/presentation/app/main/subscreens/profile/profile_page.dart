@@ -544,15 +544,14 @@ class ProfilePage
                       subtitle: 'share_app_subtitle'.tr(),
                       onTap: () => _shareApp(context),
                     ),
-                    // Opens the store page, not the in-app prompt: the prompt
-                    // is rate-limited by the stores and may silently not show,
-                    // which would make this row look broken.
+                    // Native prompt, store page as fallback — the Wisdom app's
+                    // behaviour. See StoreReviewService.rateFromButton.
                     8.kh,
                     _MenuRow(
                       icon: Icons.star_outline_rounded,
                       label: 'rate_app'.tr(),
                       subtitle: 'rate_app_subtitle'.tr(),
-                      onTap: StoreReviewService.instance.openStoreListing,
+                      onTap: StoreReviewService.instance.rateFromButton,
                     ),
                     // Help follows straight on, in the same list: three
                     // rows did not earn a heading of their own.

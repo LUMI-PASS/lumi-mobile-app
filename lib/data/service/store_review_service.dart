@@ -111,8 +111,26 @@ class StoreReviewService {
     }
   }
 
-  /// The store page itself, for the Profile row. Always works, unlike the
-  /// rate-limited prompt.
+  /// The Profile "Rate the app" row, same as the Wisdom app's: the native
+  /// prompt when the store offers it, the store page when it does not.
+  ///
+  /// Skips every gate in [maybeAsk] — the person asked. Caveat: once the
+  /// store's own quota is spent, `isAvailable()` still says true and the
+  /// prompt silently does not appear, so a tap can do nothing.
+  Future<void> rateFromButton() async {
+    try {
+      unawaited(getIt<AnalyticsService>().logEvent('rate_app_tapped'));
+      if (await _review.isAvailable()) {
+        await _review.requestReview();
+      } else {
+        await openStoreListing();
+      }
+    } catch (e) {
+      debugPrint('StoreReviewService: rateFromButton failed — $e');
+    }
+  }
+
+  /// The store page itself.
   Future<void> openStoreListing() async {
     try {
       await _review.openStoreListing(appStoreId: appStoreId);
