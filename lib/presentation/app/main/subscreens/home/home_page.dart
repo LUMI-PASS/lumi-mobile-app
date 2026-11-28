@@ -163,9 +163,6 @@ class HomePage extends BasePage<HomeCubit, HomeBuildable, HomeListenable> {
               ),
               if (_categories(state).isNotEmpty)
                 SliverToBoxAdapter(child: _buildCategories(context, state)),
-              SliverToBoxAdapter(
-                child: HomeFamilyEvents(refreshKey: state.homeModel),
-              ),
               // What a Lumi Coin pack buys, then the courses row.
               //
               // No fallback: with no coin activities to show — the feature off,
@@ -180,6 +177,13 @@ class HomePage extends BasePage<HomeCubit, HomeBuildable, HomeListenable> {
               // still unanswered — the strip asking it belongs up here.
               if (!interestsDealt && _hasInterestsRow(state))
                 SliverToBoxAdapter(child: _buildInterestsRow(context, state)),
+              // Children's events are news, not activities to book: they sit
+              // after every curated activity row, at the last place on the
+              // feed people actually reach — "Near you" below paginates
+              // without end, so anything after it is never seen.
+              SliverToBoxAdapter(
+                child: HomeFamilyEvents(refreshKey: state.homeModel),
+              ),
               if (state.nearClassesList.isNotEmpty)
                 ..._buildNearYou(context, state, slots),
               // "Реклама" — normally dealt INTO the near list (see

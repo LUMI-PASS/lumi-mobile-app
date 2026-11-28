@@ -957,3 +957,17 @@ find_lesson,Найти занятие,Mashg‘ulot topish,Find a lesson
 new_coins_tx_shop,Покупка в Lumi Shop,Lumi Shop’dan xarid,Lumi Shop purchase
 new_coins_tx_shop_refund,Возврат за отменённый заказ,Bekor qilingan buyurtma uchun qaytarildi,Refund for a cancelled order
 new_coins_refunded,Возвращено,Qaytarildi,Refunded
+family_events_title,Ближайшие мероприятия,Yaqinlashayotgan tadbirlar,Upcoming events
+family_events_free,Бесплатно,Bepul,Free
+family_events_price_from,От {} сум,{} so‘mdan,From {} UZS
+family_events_booking,Как записаться,Qanday yozilish,Booking information
+family_events_link_error,Не удалось открыть ссылку,Havolani ochib bo‘lmadi,Could not open the link
+family_events_about,О мероприятии,Tadbir haqida,About the event
+family_events_details,Подробности,Tafsilotlar,Details
+family_events_when,Когда,Qachon,When
+family_events_venue,Место,Joy,Venue
+family_events_address,Адрес,Manzil,Address
+family_events_price,Цена,Narxi,Price
+family_events_empty,Пока нет мероприятий,Hozircha tadbirlar yo‘q,No events yet
+family_events_others,Другие мероприятия,Boshqa tadbirlar,Other events
+family_events_years,лет,yosh,yrs

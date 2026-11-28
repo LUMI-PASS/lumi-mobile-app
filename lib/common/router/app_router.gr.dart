@@ -176,6 +176,28 @@ abstract class _$AppRouter extends RootStackRouter {
         child: const EmptyRouterPage(),
       );
     },
+    FamilyEventRoute.name: (routeData) {
+      final args = routeData.argsAs<FamilyEventRouteArgs>();
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: FamilyEventPage(
+          key: args.key,
+          events: args.events,
+          initialIndex: args.initialIndex,
+        ),
+      );
+    },
+    FamilyEventsRoute.name: (routeData) {
+      final args = routeData.argsAs<FamilyEventsRouteArgs>(
+          orElse: () => const FamilyEventsRouteArgs());
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: FamilyEventsPage(
+          key: args.key,
+          preloaded: args.preloaded,
+        ),
+      );
+    },
     FaqRoute.name: (routeData) {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
@@ -250,6 +272,7 @@ abstract class _$AppRouter extends RootStackRouter {
           key: args.key,
           topUpFor: args.topUpFor,
           returnOnPurchase: args.returnOnPurchase,
+          isIntro: args.isIntro,
         ),
       );
     },
@@ -1030,6 +1053,87 @@ class EmptyRouterRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [FamilyEventPage]
+class FamilyEventRoute extends PageRouteInfo<FamilyEventRouteArgs> {
+  FamilyEventRoute({
+    Key? key,
+    required List<FamilyEvent> events,
+    int initialIndex = 0,
+    List<PageRouteInfo>? children,
+  }) : super(
+          FamilyEventRoute.name,
+          args: FamilyEventRouteArgs(
+            key: key,
+            events: events,
+            initialIndex: initialIndex,
+          ),
+          initialChildren: children,
+        );
+
+  static const String name = 'FamilyEventRoute';
+
+  static const PageInfo<FamilyEventRouteArgs> page =
+      PageInfo<FamilyEventRouteArgs>(name);
+}
+
+class FamilyEventRouteArgs {
+  const FamilyEventRouteArgs({
+    this.key,
+    required this.events,
+    this.initialIndex = 0,
+  });
+
+  final Key? key;
+
+  final List<FamilyEvent> events;
+
+  final int initialIndex;
+
+  @override
+  String toString() {
+    return 'FamilyEventRouteArgs{key: $key, events: $events, initialIndex: $initialIndex}';
+  }
+}
+
+/// generated route for
+/// [FamilyEventsPage]
+class FamilyEventsRoute extends PageRouteInfo<FamilyEventsRouteArgs> {
+  FamilyEventsRoute({
+    Key? key,
+    List<FamilyEvent>? preloaded,
+    List<PageRouteInfo>? children,
+  }) : super(
+          FamilyEventsRoute.name,
+          args: FamilyEventsRouteArgs(
+            key: key,
+            preloaded: preloaded,
+          ),
+          initialChildren: children,
+        );
+
+  static const String name = 'FamilyEventsRoute';
+
+  static const PageInfo<FamilyEventsRouteArgs> page =
+      PageInfo<FamilyEventsRouteArgs>(name);
+}
+
+class FamilyEventsRouteArgs {
+  const FamilyEventsRouteArgs({
+    this.key,
+    this.preloaded,
+  });
+
+  final Key? key;
+
+  final List<FamilyEvent>? preloaded;
+
+  @override
+  String toString() {
+    return 'FamilyEventsRouteArgs{key: $key, preloaded: $preloaded}';
+  }
+}
+
+/// generated route for
 /// [FaqPage]
 class FaqRoute extends PageRouteInfo<void> {
   const FaqRoute({List<PageRouteInfo>? children})
@@ -1229,6 +1333,7 @@ class NewCoinsRoute extends PageRouteInfo<NewCoinsRouteArgs> {
     Key? key,
     int? topUpFor,
     bool returnOnPurchase = false,
+    bool isIntro = false,
     List<PageRouteInfo>? children,
   }) : super(
           NewCoinsRoute.name,
@@ -1236,6 +1341,7 @@ class NewCoinsRoute extends PageRouteInfo<NewCoinsRouteArgs> {
             key: key,
             topUpFor: topUpFor,
             returnOnPurchase: returnOnPurchase,
+            isIntro: isIntro,
           ),
           initialChildren: children,
         );
@@ -1251,6 +1357,7 @@ class NewCoinsRouteArgs {
     this.key,
     this.topUpFor,
     this.returnOnPurchase = false,
+    this.isIntro = false,
   });
 
   final Key? key;
@@ -1259,9 +1366,11 @@ class NewCoinsRouteArgs {
 
   final bool returnOnPurchase;
 
+  final bool isIntro;
+
   @override
   String toString() {
-    return 'NewCoinsRouteArgs{key: $key, topUpFor: $topUpFor, returnOnPurchase: $returnOnPurchase}';
+    return 'NewCoinsRouteArgs{key: $key, topUpFor: $topUpFor, returnOnPurchase: $returnOnPurchase, isIntro: $isIntro}';
   }
 }
 

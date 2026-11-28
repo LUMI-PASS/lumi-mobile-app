@@ -9,6 +9,9 @@ import 'package:lumi_pass/data/api_model/order/order_model.dart';
 // ShopCheckoutRoute carries a ShopProduct — the generated part file names the
 // type but, being a part, imports nothing of its own.
 import 'package:lumi_pass/data/api_model/shop/shop_product.dart';
+import 'package:lumi_pass/data/api_model/family_event.dart';
+import 'package:lumi_pass/presentation/app/home/family_event/family_event_page.dart';
+import 'package:lumi_pass/presentation/app/home/family_event/family_events_page.dart';
 import 'package:lumi_pass/presentation/app/connection_error/connection_error_page.dart';
 import 'package:lumi_pass/presentation/app/home/booking_complete/booking_complete_page.dart';
 import 'package:lumi_pass/presentation/app/home/branch_detail/branch_detail_page.dart';
@@ -171,6 +174,8 @@ class AppRouter extends _$AppRouter {
     AutoRoute(page: NewCoinsRoute.page),
     AutoRoute(page: ShopRoute.page),
     AutoRoute(page: ShopProductRoute.page),
+    AutoRoute(page: FamilyEventsRoute.page),
+    AutoRoute(page: FamilyEventRoute.page),
     AutoRoute(page: ShopCheckoutRoute.page),
     AutoRoute(page: ShopDeliveryPointRoute.page),
     AutoRoute(page: ShopOrderRoute.page),

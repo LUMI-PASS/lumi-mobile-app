@@ -1,20 +1,24 @@
 import 'dart:async';
 
+import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lumi_pass/common/styles/app_color_scheme.dart';
+import 'package:lumi_pass/common/styles/app_colors.dart';
 import 'package:lumi_pass/common/styles/app_text_styles.dart';
 import 'package:lumi_pass/common/utils/image_url.dart';
-import 'package:lumi_pass/common/widget/frosted_card.dart';
 import 'package:lumi_pass/data/api_model/family_event.dart';
 import 'package:lumi_pass/data/service/family_event_service.dart';
+import 'package:lumi_pass/common/router/app_router.dart';
 import 'package:lumi_pass/di/injection.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'home_common.dart';
+
+/// Tiles on home; the rest are one tap away on the events page.
+const _shelfSize = 6;
 
 class HomeFamilyEvents extends StatefulWidget {
   const HomeFamilyEvents({super.key, required this.refreshKey});
@@ -90,65 +94,37 @@ class _HomeFamilyEventsState extends State<HomeFamilyEvents> {
             .where((event) => event.expiresAt.isAfter(now))
             .toList();
         if (events.isEmpty) return const SizedBox.shrink();
+        final shelf = events.take(_shelfSize).toList();
 
+        // Upcoming events: poster tiles with the date on them, set after the
+        // activity rows so they read as what is on, not as things to book.
         return Padding(
-          padding: EdgeInsets.only(top: 16.h, bottom: 12.h),
+          padding: EdgeInsets.only(top: 20.h, bottom: 8.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              HomeSectionHeader(title: 'family_events_title'.tr()),
-              SizedBox(height: 10.h),
+              HomeSectionHeader(
+                title: 'family_events_title'.tr(),
+                onViewAll: () =>
+                    context.router.push(FamilyEventsRoute(preloaded: events)),
+              ),
+              SizedBox(height: 12.h),
               SizedBox(
-                height: 200.h,
+                // Poster + gap + two title lines + the venue line, measured
+                // at the phone's own text size: a fixed height overflowed as
+                // soon as a title took both lines.
+                height: _tileHeight(context),
                 child: ListView.separated(
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
                   scrollDirection: Axis.horizontal,
-                  itemCount: events.length,
-                  separatorBuilder: (_, __) => SizedBox(width: 10.w),
-                  itemBuilder: (context, index) {
-                    final event = events[index];
-                    return FrostedCard(
-                      width: 186.w,
-                      padding: EdgeInsets.zero,
-                      borderRadius: BorderRadius.circular(16.r),
-                      clipBehavior: Clip.antiAlias,
-                      onTap: () => _showEvent(context, event),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            height: 110.h,
-                            width: double.infinity,
-                            child: _Poster(event: event),
-                          ),
-                          Padding(
-                            padding: EdgeInsets.all(10.w),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  event.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppText.semibold14.copyWith(
-                                    color: context.colors.textPrimary,
-                                  ),
-                                ),
-                                if (event.dates.isNotEmpty)
-                                  Text(
-                                    _formatDate(context, event.dates.first),
-                                    maxLines: 1,
-                                    style: AppText.medium13.copyWith(
-                                      color: context.colors.textSecondary,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                  itemCount: shelf.length,
+                  separatorBuilder: (_, __) => SizedBox(width: 12.w),
+                  itemBuilder: (context, i) => _PosterTile(
+                    event: shelf[i],
+                    onTap: () => context.router.push(
+                      FamilyEventRoute(events: events, initialIndex: i),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -159,106 +135,113 @@ class _HomeFamilyEventsState extends State<HomeFamilyEvents> {
   }
 }
 
-String _formatDate(
-    BuildContext context, ({DateTime date, String? time}) entry) {
-  final date = DateFormat.MMMd(context.locale.languageCode).format(entry.date);
-  return entry.time == null ? date : '$date · ${entry.time}';
+double _tileHeight(BuildContext context) {
+  final scale = MediaQuery.textScalerOf(context);
+  final title = scale.scale(14.sp) * 1.25 * 2;
+  final venue = scale.scale(12.sp) * 1.4;
+  return 176.h + 8.h + title + 2.h + venue + 6.h;
 }
 
-Future<void> _showEvent(BuildContext context, FamilyEvent event) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
-    builder: (context) {
-      final age = switch ((event.ageMin, event.ageMax)) {
-        (final int min, final int max) => min == max ? '$min' : '$min–$max',
-        (final int min, null) => '$min+',
-        (null, final int max) => '≤ $max',
-        _ => null,
-      };
-      final price = event.isFree
-          ? 'family_events_free'.tr()
-          : event.priceMin == null
-              ? null
-              : 'family_events_price_from'.tr(args: [
-                  NumberFormat.decimalPattern(context.locale.languageCode)
-                      .format(event.priceMin),
-                ]);
-      final details = [
-        ...event.dates.map((date) => _formatDate(context, date)),
-        if (event.venue != null) event.venue!,
-        if (event.address != null && event.address != event.venue)
-          event.address!,
-        if (age != null) '${'age'.tr()}: $age',
-        if (price != null) price,
-      ];
-      final phone = event.bookingPhone;
-      final booking = event.bookingUrl ??
-          (phone == null ? null : Uri(scheme: 'tel', path: phone));
-      final source = event.sourceUrl;
-      return SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 20.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16.r),
-                child: AspectRatio(
-                  aspectRatio: 16 / 10,
-                  child: _Poster(event: event, fit: BoxFit.contain),
+/// One upcoming event: a portrait poster with its date on it, then the title
+/// and where it is.
+class _PosterTile extends StatelessWidget {
+  const _PosterTile({required this.event, required this.onTap});
+
+  final FamilyEvent event;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final lang = context.locale.languageCode;
+    final first = event.dates.isEmpty ? null : event.dates.first.date;
+
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        width: 132.w,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16.r),
+              child: SizedBox(
+                width: 132.w,
+                height: 176.h,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _Poster(event: event),
+                    if (first != null)
+                      Positioned(
+                        top: 8.h,
+                        left: 8.w,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 8.w, vertical: 4.h),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(10.r),
+                          ),
+                          child: Column(
+                            children: [
+                              Text(
+                                '${first.day}',
+                                style: AppText.bold16.copyWith(
+                                  color: AppColors.ink,
+                                  height: 1.05,
+                                ),
+                              ),
+                              Text(
+                                DateFormat('MMM', lang)
+                                    .format(first)
+                                    .replaceAll('.', '')
+                                    .toUpperCase(),
+                                style: AppText.bold10.copyWith(
+                                  color: AppColors.brandPurple,
+                                  height: 1.1,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              SizedBox(height: 12.h),
-              Text(event.title, style: AppText.bold18),
-              SizedBox(height: 8.h),
-              Text(event.summary),
-              if (details.isNotEmpty) ...[
-                SizedBox(height: 12.h),
-                ...details.map((line) => Padding(
-                      padding: EdgeInsets.only(bottom: 4.h),
-                      child: Text(line),
-                    )),
-              ],
-              if (booking != null)
-                FilledButton(
-                  onPressed: () => _openEventLink(context, booking),
-                  child: Text('family_events_booking'.tr()),
-                ),
-              if (source != null && source != booking)
-                TextButton(
-                  onPressed: () => _openEventLink(context, source),
-                  child: Text('family_events_source'.tr()),
-                ),
+            ),
+            SizedBox(height: 8.h),
+            Text(
+              event.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.semibold14.copyWith(
+                color: c.textPrimary,
+                height: 1.25,
+              ),
+            ),
+            if (event.venue != null) ...[
+              SizedBox(height: 2.h),
+              Text(
+                event.venue!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.regular12
+                    .copyWith(color: c.textSecondary, height: 1.4),
+              ),
             ],
-          ),
+          ],
         ),
-      );
-    },
-  );
-}
-
-Future<void> _openEventLink(BuildContext context, Uri uri) async {
-  try {
-    if (await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
-  } catch (_) {
-    // Use the same feedback when the OS declines or cannot open the link.
-  }
-  if (context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('family_events_link_error'.tr())),
+      ),
     );
   }
 }
 
 class _Poster extends StatelessWidget {
-  const _Poster({required this.event, this.fit = BoxFit.cover});
+  const _Poster({required this.event});
 
   final FamilyEvent event;
-  final BoxFit fit;
 
   @override
   Widget build(BuildContext context) {
@@ -266,7 +249,7 @@ class _Poster extends StatelessWidget {
       color: context.colors.control,
       child: CachedNetworkImage(
         imageUrl: sanitizeImageUrl(event.imageUrl)!,
-        fit: fit,
+        fit: BoxFit.cover,
         errorWidget: (_, __, ___) => const Center(
           child: Icon(Icons.event_outlined),
         ),
