@@ -9,6 +9,7 @@ import 'package:lumi_pass/common/styles/app_text_styles.dart';
 import 'package:lumi_pass/common/widget/app_text_field.dart';
 import 'package:lumi_pass/common/widget/auth/gradient_button.dart';
 import 'package:lumi_pass/data/api_model/class_full/class_full_model.dart';
+import 'package:lumi_pass/data/service/store_review_service.dart';
 import 'package:lumi_pass/di/injection.dart';
 import 'package:lumi_pass/domain/repo/orders/orders_api.dart';
 
@@ -99,6 +100,12 @@ class _RatingSheetState extends State<RatingSheet> {
         SnackBar(content: Text('rating_saved_toast'.tr())),
       );
       navigator.pop(summary);
+      // A 4–5★ rating of a class is a good moment to ask about the app. Not a
+      // gate on the store prompt's answer — the prompt itself asks nothing
+      // first, as both stores require. See StoreReviewService.
+      if (_stars >= 4) {
+        StoreReviewService.instance.maybeAsk(trigger: 'activity_rated');
+      }
     } catch (_) {
       if (!mounted) return;
       setState(() => _sending = false);

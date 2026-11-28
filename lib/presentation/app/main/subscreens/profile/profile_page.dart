@@ -30,6 +30,7 @@ import 'package:lumi_pass/common/widget/user_avatar.dart';
 import 'package:lumi_pass/data/api_model/child_model/child_model.dart';
 import 'package:lumi_pass/data/api_model/home_model/home_model.dart';
 import 'package:lumi_pass/data/service/remote_config_service.dart';
+import 'package:lumi_pass/data/service/store_review_service.dart';
 import 'package:lumi_pass/data/storage/storage.dart';
 import 'package:lumi_pass/di/injection.dart';
 import 'package:lumi_pass/presentation/app/main/subscreens/profile/cubit/profile_cubit.dart';
@@ -542,6 +543,16 @@ class ProfilePage
                       label: 'share_app'.tr(),
                       subtitle: 'share_app_subtitle'.tr(),
                       onTap: () => _shareApp(context),
+                    ),
+                    // Opens the store page, not the in-app prompt: the prompt
+                    // is rate-limited by the stores and may silently not show,
+                    // which would make this row look broken.
+                    8.kh,
+                    _MenuRow(
+                      icon: Icons.star_outline_rounded,
+                      label: 'rate_app'.tr(),
+                      subtitle: 'rate_app_subtitle'.tr(),
+                      onTap: StoreReviewService.instance.openStoreListing,
                     ),
                     // Help follows straight on, in the same list: three
                     // rows did not earn a heading of their own.

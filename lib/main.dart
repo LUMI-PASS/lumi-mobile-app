@@ -22,6 +22,7 @@ import 'package:lumi_pass/data/service/meta_service.dart';
 import 'package:lumi_pass/data/service/deeplink_service.dart';
 import 'package:lumi_pass/data/service/push_notification_manager.dart';
 import 'package:lumi_pass/data/service/remote_config_service.dart';
+import 'package:lumi_pass/data/service/store_review_service.dart';
 import 'package:lumi_pass/data/storage/storage.dart';
 import 'package:lumi_pass/di/injection.dart';
 import 'package:lumi_pass/common/styles/theme_mode_notifier.dart';
@@ -178,6 +179,7 @@ Future<void> _runNative() async {
   await RuntimeEnv.load();
   await configureDependencies();
   initThemeMode();
+  unawaited(StoreReviewService.instance.recordLaunch());
   unawaited(getIt<PushNotificationManager>().initializeNotification());
   unawaited(getIt<DeeplinkService>().init());
   final appsFlyer = getIt<AppsFlyerService>();

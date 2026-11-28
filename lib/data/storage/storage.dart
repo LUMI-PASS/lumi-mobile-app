@@ -163,6 +163,26 @@ class Storage {
   BaseStorage<String?> get updateSkippedVersion =>
       BaseStorage(_box, 'updateSkippedVersion');
 
+  // Store-rating prompt bookkeeping (see StoreReviewService). Device-level and
+  // deliberately left alone by [logout], like [updateSkippedVersion]: signing
+  // in as someone else does not make the phone a fresh install.
+
+  /// When this install was first opened, ms since epoch.
+  BaseStorage<int?> get reviewFirstLaunchAt =>
+      BaseStorage(_box, 'review_first_launch_at');
+
+  /// Cold starts counted since install.
+  BaseStorage<int?> get reviewLaunchCount =>
+      BaseStorage(_box, 'review_launch_count');
+
+  /// When the store prompt was last requested, ms since epoch.
+  BaseStorage<int?> get reviewLastAskedAt =>
+      BaseStorage(_box, 'review_last_asked_at');
+
+  /// The app version the store prompt was last requested on.
+  BaseStorage<String?> get reviewLastAskedVersion =>
+      BaseStorage(_box, 'review_last_asked_version');
+
   /// The buyer's last-used payment rail ('payme'|'click'|'uzum'|'card'), so the
   /// booking sheet can pre-select it on the next checkout.
   BaseStorage<String?> get lastPaymentRail =>

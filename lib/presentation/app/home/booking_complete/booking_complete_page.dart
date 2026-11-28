@@ -14,6 +14,7 @@ import 'package:lumi_pass/common/widget/cashback_badge.dart';
 import 'package:lumi_pass/common/widget/coin_amount.dart';
 import 'package:lumi_pass/common/widget/frosted_card.dart';
 import 'package:lumi_pass/data/api_model/order/order_model.dart';
+import 'package:lumi_pass/data/service/store_review_service.dart';
 
 /// Outcome rendered by [BookingCompletePage] — matches the three Figma
 /// "Детали брони" result frames (success / pending / failed).
@@ -103,6 +104,12 @@ class _BookingCompletePageState extends State<BookingCompletePage>
 
   @override
   void dispose() {
+    // Leaving a PAID result — by either button or a back swipe — is a good
+    // moment to ask for a store rating: the ticket is theirs and checkout is
+    // behind them. Asked on the way out, never over the success screen itself.
+    if (widget.status == BookingResultStatus.paid) {
+      StoreReviewService.instance.maybeAsk(trigger: 'booking_paid');
+    }
     _ctrl.dispose();
     super.dispose();
   }

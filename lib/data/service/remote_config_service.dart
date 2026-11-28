@@ -98,6 +98,22 @@ class RemoteConfigService {
   /// seen it.
   bool get isPacketAdEnabled => _bool('promo_ad_enabled', false);
 
+  // ─── Store rating prompt ───────────────────────────────────────────────────
+  // See StoreReviewService. Ships ON: the prompt is the stores' own, rate-
+  // limited by them, and only ever follows a moment that went well. The switch
+  // is there to stop it fast if it ever shows up somewhere it should not.
+
+  bool get isStoreReviewEnabled => _bool('store_review_enabled', true);
+
+  /// Days since the first launch before the first ask.
+  int get storeReviewMinDays => _int('store_review_min_days', 3);
+
+  /// Cold starts before the first ask.
+  int get storeReviewMinLaunches => _int('store_review_min_launches', 3);
+
+  /// Days between two asks (Apple caps it at three a year on top of this).
+  int get storeReviewCooldownDays => _int('store_review_cooldown_days', 120);
+
   // ─── Yandex MapKit key ─────────────────────────────────────────────────────
   // MapKit is handed its key natively — `MainApplication.onCreate` on Android,
   // `didFinishLaunchingWithOptions` on iOS — and both run before Dart does, so
@@ -187,6 +203,14 @@ class RemoteConfigService {
     return _remoteConfig!.getBool(key);
   }
 
+  /// Remote non-negative int. A negative console value is a typo, not a
+  /// setting, so it falls back too.
+  int _int(String key, int fallback) {
+    if (!_initialized || _remoteConfig == null) return fallback;
+    final value = _remoteConfig!.getInt(key);
+    return value < 0 ? fallback : value;
+  }
+
   Future<void> init() async {
     if (_initialized) return;
 
@@ -210,6 +234,10 @@ class RemoteConfigService {
         // without it `getBool` answers false anyway, but only by accident.
         'shop_enabled': false,
         'promo_ad_enabled': false,
+        'store_review_enabled': true,
+        'store_review_min_days': 3,
+        'store_review_min_launches': 3,
+        'store_review_cooldown_days': 120,
       });
 
       await _remoteConfig?.setConfigSettings(RemoteConfigSettings(
