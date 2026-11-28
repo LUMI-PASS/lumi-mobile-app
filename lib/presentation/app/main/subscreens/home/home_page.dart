@@ -26,6 +26,7 @@ import 'package:lumi_pass/presentation/app/main/subscreens/home/cubit/home_cubit
 import 'package:lumi_pass/presentation/app/main/subscreens/home/cubit/home_state.dart';
 import 'package:lumi_pass/presentation/app/main/subscreens/home/home_feed_layout.dart';
 import 'package:lumi_pass/presentation/app/main/subscreens/home/widgets/home_feed_inserts.dart';
+import 'package:lumi_pass/presentation/app/main/subscreens/home/widgets/home_family_events.dart';
 import 'package:lumi_pass/presentation/app/main/subscreens/home/widgets/catgory_item_widget.dart';
 import 'package:lumi_pass/domain/repo/banners/banner_click_reporter.dart';
 import 'package:lumi_pass/presentation/app/main/subscreens/home/widgets/home_banners.dart';
@@ -162,6 +163,9 @@ class HomePage extends BasePage<HomeCubit, HomeBuildable, HomeListenable> {
               ),
               if (_categories(state).isNotEmpty)
                 SliverToBoxAdapter(child: _buildCategories(context, state)),
+              SliverToBoxAdapter(
+                child: HomeFamilyEvents(refreshKey: state.homeModel),
+              ),
               // What a Lumi Coin pack buys, then the courses row.
               //
               // No fallback: with no coin activities to show — the feature off,

@@ -13,6 +13,7 @@ import 'package:lumi_pass/common/widget/base_app_bar.dart';
 import 'package:lumi_pass/common/widget/coin_amount.dart';
 import 'package:lumi_pass/data/api_model/new_coins/new_coin_models.dart';
 import 'package:lumi_pass/data/api_model/order/order_model.dart';
+import 'package:lumi_pass/data/service/store_review_service.dart';
 import 'package:lumi_pass/di/injection.dart';
 import 'package:lumi_pass/domain/repo/new_coins/new_coins_repository.dart';
 import 'package:lumi_pass/presentation/app/cubit/app_cubit.dart';
@@ -284,6 +285,12 @@ class _NewCoinsPageState extends State<NewCoinsPage> {
       ),
     );
     if (!mounted) return;
+    // A pack bought and celebrated is a good moment to ask about the app —
+    // unless it was a top-up in the middle of a booking: the buyer is about to
+    // pay for that booking, and its own success screen asks instead.
+    if (!widget.returnOnPurchase) {
+      StoreReviewService.instance.maybeAsk(trigger: 'coins_bought');
+    }
     if (widget.isIntro) {
       _close(true);
       return;

@@ -23,7 +23,8 @@ import 'package:lumi_pass/di/injection.dart';
 ///   to it would sometimes do nothing. The Profile row uses [openStoreListing].
 ///
 /// It is asked for only after something went well ([maybeAsk] call sites: a
-/// paid booking, an activity rated 4–5★), and only once the install is a few
+/// paid booking, a coin pack bought outside a booking, an activity rated
+/// 4–5★), and only once the install is a few
 /// days old, has been opened a few times, and was not asked recently or on
 /// this version already. Every threshold is in Remote Config, with
 /// `store_review_enabled` as the kill switch.
