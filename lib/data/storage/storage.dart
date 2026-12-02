@@ -183,6 +183,22 @@ class Storage {
   BaseStorage<String?> get reviewLastAskedVersion =>
       BaseStorage(_box, 'review_last_asked_version');
 
+  /// Whether the "a search found something" moment has already spent its one
+  /// ask. See [StoreReviewService.searchFoundSomething] — the moment comes
+  /// around at every search, so it is offered once per install.
+  BaseStorage<bool?> get reviewSearchAsked =>
+      BaseStorage(_box, 'review_search_asked');
+
+  /// The detail pages this install has opened and left, as `'<kind>:<id>'`
+  /// strings — distinct ones, since opening the same activity three times is
+  /// not exploring three. Stops growing once the ask is spent.
+  BaseStorage<List> get reviewDetailsSeen =>
+      BaseStorage(_box, 'review_details_seen');
+
+  /// Whether the "explored a few detail pages" moment has spent its one ask.
+  BaseStorage<bool?> get reviewDetailsAsked =>
+      BaseStorage(_box, 'review_details_asked');
+
   /// The buyer's last-used payment rail ('payme'|'click'|'uzum'|'card'), so the
   /// booking sheet can pre-select it on the next checkout.
   BaseStorage<String?> get lastPaymentRail =>

@@ -26,6 +26,7 @@ import 'package:lumi_pass/common/widget/stretchy_hero.dart';
 import 'package:lumi_pass/data/api_model/home_model/home_model.dart';
 import 'package:lumi_pass/data/api_model/socials/centre_socials.dart';
 import 'package:lumi_pass/data/service/analytics_service.dart';
+import 'package:lumi_pass/data/service/store_review_service.dart';
 import 'package:lumi_pass/common/widget/save_heart_icon.dart';
 import 'package:lumi_pass/data/service/saved_activity_store.dart';
 import 'package:lumi_pass/di/injection.dart';
@@ -140,6 +141,12 @@ class _BranchDetailPageState extends State<BranchDetailPage> {
 
   @override
   void dispose() {
+    // A centre counts as an explored detail page too — see
+    // StoreReviewService.detailPageExplored and ClassDetailPage.dispose.
+    unawaited(StoreReviewService.instance.detailPageExplored(
+      kind: 'branch',
+      id: widget.branch.id ?? '',
+    ));
     _slideTimer?.cancel();
     catalogRevision.removeListener(_reloadClasses);
     _pageController.dispose();

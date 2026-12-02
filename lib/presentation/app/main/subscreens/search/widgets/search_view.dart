@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lumi_pass/common/styles/app_color_scheme.dart';
 import 'package:lumi_pass/common/styles/app_text_styles.dart';
+import 'package:lumi_pass/data/service/store_review_service.dart';
 import 'package:lumi_pass/presentation/app/main/subscreens/home/widgets/home_class_card.dart';
 import 'package:lumi_pass/presentation/app/main/subscreens/search/cubit/search_cubit.dart';
 import 'package:lumi_pass/presentation/app/main/subscreens/search/cubit/search_state.dart';
@@ -63,6 +66,13 @@ class _SearchViewState extends State<SearchView> {
 
   @override
   void dispose() {
+    // Leaving a search that found something is a good moment to ask about the
+    // app: the screen being walked away from showed what they came for. Read
+    // from the last build on purpose — a search that ended on the empty state
+    // is the opposite of a good moment. See StoreReviewService.
+    if (widget.state.classes.isNotEmpty || widget.state.branches.isNotEmpty) {
+      unawaited(StoreReviewService.instance.searchFoundSomething());
+    }
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();

@@ -39,6 +39,7 @@ import 'package:lumi_pass/data/service/listing_event_reporter.dart';
 import 'package:lumi_pass/data/api_model/home_model/home_model.dart';
 import 'package:lumi_pass/data/api_model/wallet/cashback_preview.dart';
 import 'package:lumi_pass/data/service/analytics_service.dart';
+import 'package:lumi_pass/data/service/store_review_service.dart';
 import 'package:lumi_pass/data/service/interest_reporter.dart';
 import 'package:lumi_pass/di/injection.dart';
 import 'package:lumi_pass/presentation/app/home/course_detail/intake_waitlist_sheet.dart';
@@ -462,6 +463,14 @@ class _ClassDetailPageState extends State<ClassDetailPage> {
 
   @override
   void dispose() {
+    // One detail page opened and left. A third different one is a user getting
+    // something out of the app, and a good moment to ask for a rating — asked
+    // on the way out, never over the page they were reading. See
+    // StoreReviewService.detailPageExplored.
+    unawaited(StoreReviewService.instance.detailPageExplored(
+      kind: 'class',
+      id: widget.classModel.id ?? '',
+    ));
     _slideTimer?.cancel();
     _pageController.dispose();
     _scrollController.dispose();

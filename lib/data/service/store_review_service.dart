@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode, kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:in_app_review/in_app_review.dart';
+import 'package:lumi_pass/common/base/base_storage.dart';
 import 'package:lumi_pass/data/service/analytics_service.dart';
 import 'package:lumi_pass/data/service/remote_config_service.dart';
 import 'package:lumi_pass/data/storage/storage.dart';
@@ -23,11 +24,11 @@ import 'package:lumi_pass/di/injection.dart';
 ///   to it would sometimes do nothing. The Profile row uses [openStoreListing].
 ///
 /// It is asked for only after something went well ([maybeAsk] call sites: a
-/// paid booking, a coin pack bought outside a booking, an activity rated
-/// 4–5★), and only once the install is a few
-/// days old, has been opened a few times, and was not asked recently or on
-/// this version already. Every threshold is in Remote Config, with
-/// `store_review_enabled` as the kill switch.
+/// paid booking, a coin pack bought outside a booking, an activity rated 4–5★,
+/// a search that found something, a third detail page explored), and only once
+/// the install is a few days old, has been opened a few times, and was not
+/// asked recently or on this version already. Every threshold is in Remote
+/// Config, with `store_review_enabled` as the kill switch.
 class StoreReviewService {
   StoreReviewService._();
 
@@ -77,16 +78,74 @@ class StoreReviewService {
   /// Fire-and-forget: it never throws and never blocks the caller.
   ///
   /// [trigger] names the happy moment, for analytics only.
-  void maybeAsk({required String trigger}) {
+  ///
+  /// [spends] is the once-per-install flag of a moment that comes around again
+  /// and again (see [searchFoundSomething]). It is set only where the prompt is
+  /// actually requested, so a moment the gates turned away — too new an
+  /// install, asked already, kill switch — keeps its chance for next time
+  /// instead of spending it on a prompt nobody saw.
+  void maybeAsk({required String trigger, BaseStorage<bool?>? spends}) {
     if (kIsWeb || _askedThisRun || !_config.isStoreReviewEnabled) return;
     if (!_forced && !_due) return;
     // Claimed now, not after the delay: two moments a second apart must not
     // both get through the gate.
     _askedThisRun = true;
-    unawaited(_ask(trigger));
+    unawaited(_ask(trigger, spends));
   }
 
-  Future<void> _ask(String trigger) async {
+  /// A search that found something, now that the searcher has moved on. Asked
+  /// on the way out, not over the results they were still reading.
+  ///
+  /// Once per install: someone searches every week, and the store prompt is
+  /// not a weekly event. A blocked ask costs nothing — the next successful
+  /// search tries again.
+  Future<void> searchFoundSomething() async {
+    if (kIsWeb) return;
+    try {
+      final asked = _storage.reviewSearchAsked;
+      if (asked() == true) return;
+      maybeAsk(trigger: 'search_found', spends: asked);
+    } catch (e) {
+      debugPrint('StoreReviewService: searchFoundSomething failed — $e');
+    }
+  }
+
+  /// Counts a detail page the user opened and left, and asks once this install
+  /// has explored [RemoteConfigService.storeReviewDetailViews] different ones
+  /// — someone reading a third activity is getting something out of the app.
+  ///
+  /// [kind] and [id] together name the page (`'class'`/`'event'` plus its id),
+  /// so three visits to one activity count as the one page they are.
+  Future<void> detailPageExplored({
+    required String kind,
+    required String id,
+  }) async {
+    if (kIsWeb || id.isEmpty) return;
+    try {
+      final storage = _storage;
+      if (storage.reviewDetailsAsked() == true) return;
+
+      final needed = _config.storeReviewDetailViews;
+      final seen = storage.reviewDetailsSeen()?.cast<String>().toList() ?? [];
+      final page = '$kind:$id';
+      // Stops at [needed] entries: with the ask not yet due, this list would
+      // otherwise grow for as long as the user keeps browsing.
+      if (seen.length < needed && !seen.contains(page)) {
+        seen.add(page);
+        await storage.reviewDetailsSeen.set(seen);
+      }
+      if (seen.length < needed) return;
+
+      maybeAsk(
+        trigger: 'details_explored',
+        spends: storage.reviewDetailsAsked,
+      );
+    } catch (e) {
+      debugPrint('StoreReviewService: detailPageExplored failed — $e');
+    }
+  }
+
+  Future<void> _ask(String trigger, [BaseStorage<bool?>? spends]) async {
     await Future<void>.delayed(_settle);
     try {
       // Not over the lock screen or the app switcher.
@@ -100,6 +159,7 @@ class StoreReviewService {
       final storage = _storage;
       await storage.reviewLastAskedAt.set(_now);
       await storage.reviewLastAskedVersion.set(_config.currentVersion);
+      await spends?.set(true);
       await _review.requestReview();
       // "Requested", not "shown": neither store says whether the prompt
       // appeared or what was given.

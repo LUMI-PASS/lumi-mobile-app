@@ -114,6 +114,11 @@ class RemoteConfigService {
   /// Days between two asks (Apple caps it at three a year on top of this).
   int get storeReviewCooldownDays => _int('store_review_cooldown_days', 120);
 
+  /// Distinct detail pages an install has to open and leave before the
+  /// "explored a few pages" moment asks. See
+  /// [StoreReviewService.detailPageExplored].
+  int get storeReviewDetailViews => _int('store_review_detail_views', 3);
+
   // ─── Yandex MapKit key ─────────────────────────────────────────────────────
   // MapKit is handed its key natively — `MainApplication.onCreate` on Android,
   // `didFinishLaunchingWithOptions` on iOS — and both run before Dart does, so
@@ -238,6 +243,7 @@ class RemoteConfigService {
         'store_review_min_days': 3,
         'store_review_min_launches': 3,
         'store_review_cooldown_days': 120,
+        'store_review_detail_views': 3,
       });
 
       await _remoteConfig?.setConfigSettings(RemoteConfigSettings(
