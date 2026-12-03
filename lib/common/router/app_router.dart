@@ -43,6 +43,7 @@ import 'package:lumi_pass/presentation/app/main/subscreens/shorts/shorts_page.da
 import 'package:lumi_pass/presentation/app/profile/children/child_detail_page.dart';
 import 'package:lumi_pass/presentation/app/new_coins/new_coins_page.dart';
 import 'package:lumi_pass/presentation/app/promo/aksiya_page.dart';
+import 'package:lumi_pass/presentation/app/profile/documents/documents_page.dart';
 import 'package:lumi_pass/presentation/app/profile/language/change_language_page.dart';
 import 'package:lumi_pass/presentation/app/profile/profile_detail/profile_detail_page.dart';
 import 'package:lumi_pass/presentation/app/shop/shop_checkout_page.dart';
@@ -155,6 +156,7 @@ class AppRouter extends _$AppRouter {
     AutoRoute(page: ChildDetailRoute.page),
     AutoRoute(page: AddChildRoute.page),
     AutoRoute(page: ChangeLanguageRoute.page),
+    AutoRoute(page: DocumentsRoute.page),
     AutoRoute(page: SearchDiscoveryRoute.page),
     AutoRoute(page: BranchesMapRoute.page),
     AutoRoute(page: AttendanceHistoryRoute.page),

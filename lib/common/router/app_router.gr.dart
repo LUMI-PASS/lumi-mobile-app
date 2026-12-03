@@ -170,6 +170,12 @@ abstract class _$AppRouter extends RootStackRouter {
         child: const ConnectionErrorPage(),
       );
     },
+    DocumentsRoute.name: (routeData) {
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: const DocumentsPage(),
+      );
+    },
     EmptyRouterRoute.name: (routeData) {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
@@ -1034,6 +1040,20 @@ class ConnectionErrorRoute extends PageRouteInfo<void> {
         );
 
   static const String name = 'ConnectionErrorRoute';
+
+  static const PageInfo<void> page = PageInfo<void>(name);
+}
+
+/// generated route for
+/// [DocumentsPage]
+class DocumentsRoute extends PageRouteInfo<void> {
+  const DocumentsRoute({List<PageRouteInfo>? children})
+      : super(
+          DocumentsRoute.name,
+          initialChildren: children,
+        );
+
+  static const String name = 'DocumentsRoute';
 
   static const PageInfo<void> page = PageInfo<void>(name);
 }

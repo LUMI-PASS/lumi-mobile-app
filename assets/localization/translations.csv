@@ -980,3 +980,9 @@ family_events_price,Цена,Narxi,Price
 family_events_empty,Пока нет мероприятий,Hozircha tadbirlar yo‘q,No events yet
 family_events_others,Другие мероприятия,Boshqa tadbirlar,Other events
 family_events_years,лет,yosh,yrs
+documents_title,Документы,Hujjatlar,Documents
+documents_subtitle,Оферта и политика конфиденциальности,Offerta va maxfiylik siyosati,Offer and privacy policy
+document_public_offer,Публичная оферта,Ommaviy offerta,Public offer
+document_privacy_policy,Политика конфиденциальности,Maxfiylik siyosati,Privacy policy
+document_open_hint,Откроется в браузере,Brauzerda ochiladi,Opens in your browser
+document_open_failed,Не удалось открыть документ,Hujjatni ochib bo‘lmadi,Could not open the document

@@ -235,6 +235,11 @@ class MyApp extends BasePage<AppCubit, AppBuildable, AppListenable> {
 
   @override
   Widget builder(BuildContext context, state) {
+    // The locale is restored by easy_localization from its own store, so this
+    // is the first point in the app that knows which language is really in
+    // force. Writing it through keeps the API's language from drifting away
+    // from the one on screen — see [alignLangWithLocale].
+    alignLangWithLocale(context.locale.languageCode);
     return DisplayWidget(
       child: ScreenUtilInit(
         designSize: const Size(414, 896),

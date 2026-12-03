@@ -24,6 +24,7 @@ import 'package:lumi_pass/common/styles/theme_mode_notifier.dart';
 import 'package:lumi_pass/common/utils/avatar_notifier.dart';
 import 'package:lumi_pass/common/utils/photo_urls.dart';
 import 'package:lumi_pass/common/widget/control_chip.dart';
+import 'package:lumi_pass/common/widget/settings_menu_row.dart';
 import 'package:lumi_pass/common/widget/theme_transition_overlay.dart';
 import 'package:lumi_pass/common/widget/new_coin_price.dart';
 import 'package:lumi_pass/common/widget/user_avatar.dart';
@@ -530,7 +531,7 @@ class ProfilePage
                     10.kh,
                     const _ThemeToggleRow(),
                     8.kh,
-                    _MenuRow(
+                    SettingsMenuRow(
                       iconAsset: _ProfileIcons.language,
                       label: 'select_language'.tr(),
                       trailingValue: context.locale.languageCode.toUpperCase(),
@@ -538,7 +539,7 @@ class ProfilePage
                           context.router.push(const ChangeLanguageRoute()),
                     ),
                     8.kh,
-                    _MenuRow(
+                    SettingsMenuRow(
                       iconAsset: _ProfileIcons.share,
                       label: 'share_app'.tr(),
                       subtitle: 'share_app_subtitle'.tr(),
@@ -547,7 +548,7 @@ class ProfilePage
                     // Native prompt, store page as fallback — the Wisdom app's
                     // behaviour. See StoreReviewService.rateFromButton.
                     8.kh,
-                    _MenuRow(
+                    SettingsMenuRow(
                       icon: Icons.star_outline_rounded,
                       label: 'rate_app'.tr(),
                       subtitle: 'rate_app_subtitle'.tr(),
@@ -556,11 +557,22 @@ class ProfilePage
                     // Help follows straight on, in the same list: three
                     // rows did not earn a heading of their own.
                     8.kh,
-                    _MenuRow(
+                    SettingsMenuRow(
                       iconAsset: _ProfileIcons.faq,
                       label: 'faq'.tr(),
                       subtitle: 'faq_subtitle'.tr(),
                       onTap: () => context.router.push(const FaqRoute()),
+                    ),
+                    // The offer and the privacy policy. Reachable from the
+                    // app itself, not only from the consent line on sign-in:
+                    // both stores require a standing link to the policy, and
+                    // somebody already signed in has no sign-in screen left.
+                    8.kh,
+                    SettingsMenuRow(
+                      iconAsset: _ProfileIcons.documents,
+                      label: 'documents_title'.tr(),
+                      subtitle: 'documents_subtitle'.tr(),
+                      onTap: () => context.router.push(const DocumentsRoute()),
                     ),
                     // Dropped outright when the console has blanked both
                     // contacts — a support row that opens an empty sheet is
@@ -568,7 +580,7 @@ class ProfilePage
                     if (RemoteConfigService.instance.hasSupportTelegram ||
                         RemoteConfigService.instance.hasSupportPhone) ...[
                       8.kh,
-                      _MenuRow(
+                      SettingsMenuRow(
                         iconAsset: _ProfileIcons.supportRow,
                         label: 'contact_support'.tr(),
                         subtitle: 'contact_support_subtitle'.tr(),
@@ -577,7 +589,7 @@ class ProfilePage
                     ],
                     if (!showGuest) ...[
                       8.kh,
-                      _MenuRow(
+                      SettingsMenuRow(
                         iconAsset: _ProfileIcons.logout,
                         label: 'logout_account'.tr(),
                         danger: true,
@@ -973,6 +985,7 @@ class _ProfileIcons {
   /// where it means "call", but the odd one out among filled glyphs here.
   static final supportRow = Assets.icons.detail.iconsaxHeadphone;
   static final telegram = Assets.icons.telegram;
+  static final documents = Assets.icons.detail.iconsaxReceipt;
   static final logout = Assets.icons.icLogout;
 }
 
@@ -1050,126 +1063,6 @@ class _SupportOption extends StatelessWidget {
   }
 }
 
-class _MenuRow extends StatelessWidget {
-  const _MenuRow({
-    this.icon,
-    this.iconAsset,
-    required this.label,
-    this.trailingValue,
-    this.subtitle,
-    this.trailing,
-    this.danger = false,
-    this.onTap,
-  }) : assert(icon != null || iconAsset != null);
-
-  /// Material fallback glyph (used by rows without a Figma asset, e.g. theme).
-  final IconData? icon;
-
-  /// Iconsax SVG asset. Tinted with the primary ink, or red when [danger].
-  final SvgGenImage? iconAsset;
-  final String label;
-  final String? trailingValue;
-
-  /// Muted second line under the label — the row's current state ("UZ",
-  /// "Ko'zlaringiz uchun qulay"). Absent on a row that has none, which then
-  /// renders exactly as it always did.
-  final String? subtitle;
-  final Widget? trailing;
-  final bool danger;
-  final VoidCallback? onTap;
-
-  /// Renders the row glyph in [ink]: a Material icon or an Iconsax SVG.
-  ///
-  /// Neutral, not brand-coloured. Every row on this screen used to carry the
-  /// brand gradient, which made a list of settings read as one purple block
-  /// and left nothing for the colour to point at. It now marks only what the
-  /// screen wants pressed — the share button, the switch — and red still
-  /// marks the one destructive row.
-  Widget _rowIcon(Color ink) {
-    if (iconAsset == null) {
-      return Icon(icon, size: 20.sp, color: ink);
-    }
-    return iconAsset!.svg(
-      width: 20.sp,
-      height: 20.sp,
-      colorFilter: ColorFilter.mode(ink, BlendMode.srcIn),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final ink = danger ? AppColors.error : c.textPrimary;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
-        decoration: BoxDecoration(
-          color: c.surface,
-          borderRadius: BorderRadius.circular(40.r),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40.w,
-              height: 40.w,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: danger
-                    ? AppColors.error.withValues(alpha: 0.12)
-                    : c.control,
-              ),
-              child: _rowIcon(ink),
-            ),
-            12.kw,
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.semibold14.copyWith(
-                      color: danger ? AppColors.error : c.textPrimary,
-                    ),
-                  ),
-                  if (subtitle != null && subtitle!.isNotEmpty) ...[
-                    2.kh,
-                    Text(
-                      subtitle!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.regular12.copyWith(color: c.textMuted),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            if (trailing != null)
-              trailing!
-            else ...[
-              if (trailingValue != null) ...[
-                Text(
-                  trailingValue!,
-                  style: AppText.regular14.copyWith(color: c.textSecondary),
-                ),
-                6.kw,
-              ],
-              Icon(Icons.chevron_right_rounded,
-                  size: 20.sp, color: c.textSecondary),
-              8.kw,
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// Dark-theme toggle, styled as a settings pill with an inline switch.
 /// Persists via [setThemeMode]; the app root applies it everywhere.
 ///
@@ -1214,7 +1107,7 @@ class _ThemeToggleRowState extends State<_ThemeToggleRow> {
         final isDark =
             resolveBrightness(mode, MediaQuery.platformBrightnessOf(context)) ==
                 Brightness.dark;
-        return _MenuRow(
+        return SettingsMenuRow(
           icon: isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
           label: 'dark_mode'.tr(),
           subtitle: 'dark_mode_subtitle'.tr(),
@@ -1660,7 +1553,7 @@ class _QuickTile extends StatelessWidget {
   }
 }
 
-/// The circular, neutral glyph [_MenuRow] uses, on its own so the shortcut
+/// The circular, neutral glyph [SettingsMenuRow] uses, on its own so the shortcut
 /// tiles carry exactly the same mark rather than a lookalike.
 class _RowGlyph extends StatelessWidget {
   const _RowGlyph({this.icon, this.iconAsset});
