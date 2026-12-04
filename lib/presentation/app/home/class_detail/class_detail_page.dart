@@ -40,6 +40,7 @@ import 'package:lumi_pass/data/api_model/home_model/home_model.dart';
 import 'package:lumi_pass/data/api_model/wallet/cashback_preview.dart';
 import 'package:lumi_pass/data/service/analytics_service.dart';
 import 'package:lumi_pass/data/service/store_review_service.dart';
+import 'package:lumi_pass/data/service/tariffs_intro_trigger.dart';
 import 'package:lumi_pass/data/service/interest_reporter.dart';
 import 'package:lumi_pass/di/injection.dart';
 import 'package:lumi_pass/presentation/app/home/course_detail/intake_waitlist_sheet.dart';
@@ -471,6 +472,11 @@ class _ClassDetailPageState extends State<ClassDetailPage> {
       kind: 'class',
       id: widget.classModel.id ?? '',
     ));
+    // And one half of what the tariffs intro waits for — the other being a
+    // search or a filter. Recorded on the way out for the same reason: the
+    // full-screen shelf must never land on a page being read. See
+    // TariffsIntroTrigger.
+    unawaited(TariffsIntroTrigger.instance.detailPageExplored());
     _slideTimer?.cancel();
     _pageController.dispose();
     _scrollController.dispose();

@@ -37,9 +37,9 @@ Future<void> enterAppAfterSignIn(BuildContext context) async {
   // left behind.
   await storage.interestsOwed
       .set(storage.needsOnboarding.call() == true ? true : null);
-  // Every successful sign-in — new account or returning — ends on the
-  // tariffs; MainPage shows them once the tabs are up (see showTariffsIntro).
-  await storage.tariffsIntroOwed.set(true);
+  // No tariffs here: signing in says nothing about wanting a coin pack. They
+  // are shown once the user has explored a detail page AND searched or
+  // filtered — see TariffsIntroTrigger and showTariffsIntroIfDue.
   await askInterestsIfOwed(router);
   router.replaceAll(const [MainRoute()]);
 }

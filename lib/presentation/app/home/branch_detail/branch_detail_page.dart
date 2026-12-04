@@ -27,6 +27,7 @@ import 'package:lumi_pass/data/api_model/home_model/home_model.dart';
 import 'package:lumi_pass/data/api_model/socials/centre_socials.dart';
 import 'package:lumi_pass/data/service/analytics_service.dart';
 import 'package:lumi_pass/data/service/store_review_service.dart';
+import 'package:lumi_pass/data/service/tariffs_intro_trigger.dart';
 import 'package:lumi_pass/common/widget/save_heart_icon.dart';
 import 'package:lumi_pass/data/service/saved_activity_store.dart';
 import 'package:lumi_pass/di/injection.dart';
@@ -147,6 +148,8 @@ class _BranchDetailPageState extends State<BranchDetailPage> {
       kind: 'branch',
       id: widget.branch.id ?? '',
     ));
+    // A centre counts for the tariffs intro too — see ClassDetailPage.dispose.
+    unawaited(TariffsIntroTrigger.instance.detailPageExplored());
     _slideTimer?.cancel();
     catalogRevision.removeListener(_reloadClasses);
     _pageController.dispose();

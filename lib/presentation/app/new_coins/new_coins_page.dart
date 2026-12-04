@@ -59,8 +59,9 @@ class NewCoinsPage extends StatefulWidget {
   /// was one top-up short of being paid.
   final bool returnOnPurchase;
 
-  /// Shown after every successful sign-in, as a full-screen
-  /// introduction to the tariffs (see `showTariffsIntro`). The shelf is the
+  /// Shown once, as a full-screen introduction to the tariffs, after the user
+  /// has explored a detail page and searched or filtered (see
+  /// `showTariffsIntroIfDue`). The shelf is the
   /// same; only its frame changes: a heading and a ✕ at the top right instead
   /// of the back and balance pills, and the
   /// screen closes itself after a purchase, or when there is nothing to show
@@ -155,7 +156,7 @@ class _NewCoinsPageState extends State<NewCoinsPage> {
   }
 
   /// Leaves the intro. Through the Navigator: the intro is a pageless route
-  /// pushed with `pushWidget` (see `showTariffsIntro`).
+  /// pushed with `pushWidget` (see `showTariffsIntroIfDue`).
   void _close([bool? result]) => Navigator.of(context).maybePop(result);
 
   /// The shelf, in carousel order — the tariffs, which are the main packs

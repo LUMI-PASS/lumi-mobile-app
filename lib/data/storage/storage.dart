@@ -69,10 +69,27 @@ class Storage {
   /// the app on that screen does not let the question go unasked.
   BaseStorage<bool> get interestsOwed => BaseStorage(_box, 'interestsOwed');
 
-  /// The tariffs are owed to whoever just signed in — set on every
-  /// successful sign-in, cleared by MainPage as it shows them.
+  /// The tariffs are owed: both halves of the moment have landed and they have
+  /// not been put on screen yet. Set by [TariffsIntroTrigger], cleared by
+  /// `showTariffsIntroIfDue` as it shows them. Kept on disk so an app closed
+  /// in between still shows them on the next launch.
   BaseStorage<bool> get tariffsIntroOwed =>
       BaseStorage(_box, 'tariffsIntroOwed');
+
+  /// Whether this account has opened and left a detail page — half of what the
+  /// tariffs intro waits for. See [TariffsIntroTrigger].
+  BaseStorage<bool?> get tariffsIntroDetailSeen =>
+      BaseStorage(_box, 'tariffs_intro_detail_seen');
+
+  /// Whether this account has run a search or applied a filter — the other
+  /// half. See [TariffsIntroTrigger].
+  BaseStorage<bool?> get tariffsIntroSearchSeen =>
+      BaseStorage(_box, 'tariffs_intro_search_seen');
+
+  /// Whether the tariffs intro has been shown. Once per account: it is an
+  /// introduction, and the shelf is a tab of its own afterwards.
+  BaseStorage<bool?> get tariffsIntroShown =>
+      BaseStorage(_box, 'tariffs_intro_shown');
 
   BaseStorage<String> get pendingPhone => BaseStorage(_box, 'pendingPhone');
 
@@ -241,6 +258,9 @@ class Storage {
     await needsOnboarding.set(null);
     await interestsOwed.set(null);
     await tariffsIntroOwed.set(null);
+    await tariffsIntroDetailSeen.set(null);
+    await tariffsIntroSearchSeen.set(null);
+    await tariffsIntroShown.set(null);
     await profilePromptDismissed.set(null);
     await isAdSeen.set(null);
 

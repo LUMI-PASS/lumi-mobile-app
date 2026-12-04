@@ -9,6 +9,7 @@ import 'package:lumi_pass/common/utils/catalog_revision.dart';
 import 'package:lumi_pass/common/utils/user_location.dart';
 import 'package:lumi_pass/data/api_model/home_model/home_model.dart';
 import 'package:lumi_pass/data/service/recent_search_store.dart';
+import 'package:lumi_pass/data/service/tariffs_intro_trigger.dart';
 import 'package:lumi_pass/domain/repo/home/home_repository.dart';
 import 'package:lumi_pass/presentation/app/main/subscreens/search/widgets/filter_bottom_sheet.dart';
 import 'package:lumi_pass/presentation/app/main/subscreens/search/widgets/time_filter.dart';
@@ -252,6 +253,7 @@ class SearchCubit extends BaseCubit<SearchBuildable, SearchListenable> {
 
     _leaveRecents();
     _debounce = Timer(const Duration(milliseconds: 500), () {
+      if (buildable.searchTerm.isNotEmpty) _narrowedTheCatalogue();
       refresh();
     });
   }
@@ -284,6 +286,7 @@ class SearchCubit extends BaseCubit<SearchBuildable, SearchListenable> {
     final updated =
         without.length == current.length ? [...current, category] : without;
     build((b) => b.copyWith(selectedCategories: updated));
+    if (updated.isNotEmpty) _narrowedTheCatalogue();
     refresh();
   }
 
@@ -293,6 +296,7 @@ class SearchCubit extends BaseCubit<SearchBuildable, SearchListenable> {
   void setCategories(List<HomCategory> categories) {
     _leaveRecents();
     build((b) => b.copyWith(selectedCategories: categories));
+    if (categories.isNotEmpty) _narrowedTheCatalogue();
     refresh();
   }
 
@@ -317,6 +321,11 @@ class SearchCubit extends BaseCubit<SearchBuildable, SearchListenable> {
           filter: filter,
           selectedCategories: categories ?? b.selectedCategories,
         ));
+    // An Apply that narrows nothing — every field left as it was — is not a
+    // filter, so it does not count.
+    if (activeFilterCount > 0 || buildable.selectedCategories.isNotEmpty) {
+      _narrowedTheCatalogue();
+    }
     refresh();
   }
 
@@ -724,6 +733,18 @@ class SearchCubit extends BaseCubit<SearchBuildable, SearchListenable> {
     if (f.hasRadius) count++;
     return count;
   }
+
+  /// Tells the tariffs intro the user narrowed the catalogue down — a term
+  /// typed, a filter applied, a category ticked. One half of what it waits
+  /// for; the other is a detail page explored.
+  ///
+  /// Here in the cubit rather than on one screen so every way of narrowing
+  /// counts, whichever view it came from: the results list, the category grid,
+  /// the map's own filter sheet. Seeded state (Home's "see all courses" opens
+  /// pre-filtered) goes through `init`, not these setters, so arriving on a
+  /// filtered screen is not the user filtering. See TariffsIntroTrigger.
+  void _narrowedTheCatalogue() =>
+      unawaited(TariffsIntroTrigger.instance.searchedOrFiltered());
 
   String _fmtDate(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';

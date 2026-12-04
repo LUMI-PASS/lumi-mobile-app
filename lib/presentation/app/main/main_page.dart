@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:lumi_pass/common/router/app_router.dart';
 import 'package:lumi_pass/common/utils/home_scroll_to_top.dart';
 import 'package:lumi_pass/data/service/deeplink_service.dart';
+import 'package:lumi_pass/data/service/tariffs_intro_trigger.dart';
 import 'package:lumi_pass/data/storage/storage.dart';
 import 'package:lumi_pass/di/injection.dart';
 import 'package:lumi_pass/presentation/auth/interests/parent_interests_page.dart';
@@ -60,16 +63,35 @@ class _MainPageState extends State<MainPage> {
       if (_storage.needsOnboarding.call() == true) {
         await _storage.needsOnboarding.set(false);
       }
-      // Every successful sign-in is followed by the tariffs, once — and then
-      // not the packet ad on top of them in the same launch. Cleared BEFORE
-      // they are shown, so an app killed on them does not bring them back.
-      if (_storage.tariffsIntroOwed.call() == true) {
-        await _storage.tariffsIntroOwed.set(null);
-        if (mounted && await showTariffsIntro(context)) return;
-      }
+      // The tariffs, if the user earned them on an earlier run and the app was
+      // closed before they went up (see TariffsIntroTrigger) — and then not
+      // the packet ad on top of them in the same launch.
+      if (!mounted) return;
+      if (await showTariffsIntroIfDue(context)) return;
       if (!mounted) return;
       await _showPacketAdIfDue();
     });
+
+    // ...and the moment they fall due mid-session, which is the normal case:
+    // the second of the two moments is a search or a detail page closed, both
+    // of which happen long after this launch began.
+    tariffsIntroDue.addListener(_onTariffsIntroDue);
+  }
+
+  @override
+  void dispose() {
+    tariffsIntroDue.removeListener(_onTariffsIntroDue);
+    super.dispose();
+  }
+
+  void _onTariffsIntroDue() => unawaited(_showTariffsIntroSoon());
+
+  /// Lets the screen the user just acted on settle — the results they searched
+  /// for, or the list a detail page popped back to — before covering it.
+  Future<void> _showTariffsIntroSoon() async {
+    await Future<void>.delayed(const Duration(seconds: 2));
+    if (!mounted) return;
+    await showTariffsIntroIfDue(context);
   }
 
   /// The full-screen packet ad, gated on Remote Config, `is_ad_seen`, and a
