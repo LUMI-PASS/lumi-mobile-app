@@ -254,6 +254,9 @@ class RemoteConfigService {
     final packageInfo = await PackageInfo.fromPlatform();
     _currentVersion = packageInfo.version;
 
+    // True once the values activated on an earlier launch are readable. Only
+    // then is `new_year_enabled` a real answer rather than its default.
+    var stored = false;
     try {
       _remoteConfig = FirebaseRemoteConfig.instance;
 
@@ -289,11 +292,17 @@ class RemoteConfigService {
       // Wisdom's New Year icon flipped to the usual one and straight back
       // (two system alerts) until it waited for this.
       await _remoteConfig?.ensureInitialized();
+      stored = _remoteConfig != null;
       await _remoteConfig?.fetchAndActivate();
     } catch (_) {}
 
     _initialized = true;
-    _refreshNewYear();
+    // Never mark the flag loaded on a guess. If Remote Config did not come up
+    // (no Firebase, or the saved values could not be read) its `false` is
+    // only the default, and acting on it would put the usual icon back in the
+    // middle of the season. The realtime listener marks it once a value does
+    // arrive. A failed fetch alone is fine: the saved values stand.
+    if (stored || _forceNewYear) _refreshNewYear();
     _listenForUpdates();
 
     // Only once Remote Config actually came up: with no `_remoteConfig` every
