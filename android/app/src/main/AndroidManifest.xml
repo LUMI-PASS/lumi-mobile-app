@@ -8,8 +8,11 @@
         android:label="Lumi"
         android:name=".MainApplication"
         android:icon="@mipmap/ic_launcher">
+        <!-- The app's only activity. The launcher entries are the two aliases
+             below it, so the home screen icon can be switched (New Year icon
+             from Remote Config, see AppIconSwitcher). -->
         <activity
-            android:name=".MainActivity"
+            android:name=".LumiActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""
@@ -25,10 +28,6 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
-            </intent-filter>
             <!-- Custom URL scheme: lumi://<destination>/<id>, e.g.
                  lumi://class/:id, lumi://branch/:id, lumi://plans.
                  NO android:host — the host IS the destination key, and the set
@@ -78,6 +77,31 @@
                 <data android:scheme="http" android:host="lumipass.onelink.me"/>
             </intent-filter>
         </activity>
+        <!-- Launcher entries: exactly one is enabled at a time. The default
+             keeps the name ".MainActivity", the real activity's name before,
+             so home screen shortcuts made by older versions keep working. -->
+        <activity-alias
+            android:name=".MainActivity"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:targetActivity=".LumiActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".NewYearIcon"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_ny"
+            android:targetActivity=".LumiActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
         <!-- Meta (Facebook) SDK. Read by the SDK's own ContentProvider at
              process start, before any Dart runs; lib/common/env/meta_env.dart
              mirrors the ids so the Dart layer can tell whether it is

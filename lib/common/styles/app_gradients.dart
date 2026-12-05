@@ -28,6 +28,16 @@ class AppGradients {
     stops: [0, 0.55, 1],
   );
 
+  /// New Year countdown card — the Lumi Start banner's left→right sweep,
+  /// started from a deeper winter violet so the two slides read as siblings
+  /// rather than copies.
+  static const LinearGradient newYear = LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [AppColors.newYearNight, AppColors.brandPurple, AppColors.brandPink],
+    stops: [0, 0.55, 1],
+  );
+
   /// Frosted light control — hero back/share/heart buttons and the carousel
   /// dots pill. Top→bottom pale-lavender → off-white (Figma `#f2f4ff` →
   /// `#f8f8f8`). Reads as a raised light chip over the hero image.

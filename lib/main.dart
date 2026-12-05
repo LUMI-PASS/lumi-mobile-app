@@ -21,6 +21,7 @@ import 'package:lumi_pass/data/service/appsflyer_service.dart';
 import 'package:lumi_pass/data/service/meta_service.dart';
 import 'package:lumi_pass/data/service/deeplink_service.dart';
 import 'package:lumi_pass/data/service/push_notification_manager.dart';
+import 'package:lumi_pass/data/service/app_icon_service.dart';
 import 'package:lumi_pass/data/service/remote_config_service.dart';
 import 'package:lumi_pass/data/service/store_review_service.dart';
 import 'package:lumi_pass/data/storage/storage.dart';
@@ -188,6 +189,8 @@ Future<void> _runNative() async {
   await getIt<MetaService>().init();
 
   initLangIfNeeded('uz');
+  // New Year icon from Remote Config; Remote Config is already initialised.
+  AppIconService.instance.start();
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       systemNavigationBarColor: Colors.transparent,

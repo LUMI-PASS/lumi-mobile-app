@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lumi_pass/common/styles/app_color_scheme.dart';
+import 'package:lumi_pass/common/widget/new_year/snowfall_overlay.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -34,6 +35,9 @@ class HomeShimmer extends StatelessWidget {
             const _CarouselSkeleton(),
             16.verticalSpace,
             const _CategoriesSkeleton(),
+            // The New Year countdown strip, which the feed puts right under the
+            // categories while `new_year_enabled` is on.
+            const _NewYearStripSkeleton(),
             20.verticalSpace,
             const _TitleSkeleton(),
             12.verticalSpace,
@@ -126,6 +130,25 @@ class _CategoriesSkeleton extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 8.w),
       child: Column(children: [row(), 4.verticalSpace, row()]),
+    );
+  }
+}
+
+/// The New Year countdown strip — same place, height and corner as
+/// `NewYearCountdownCard` in the feed. Nothing at all while the theme is off.
+class _NewYearStripSkeleton extends StatelessWidget {
+  const _NewYearStripSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: SnowfallOverlay.enabled,
+      builder: (context, on, _) => on
+          ? Padding(
+              padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 0),
+              child: _Bone(height: 82.h, radius: 12),
+            )
+          : const SizedBox.shrink(),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lumi_pass/common/widget/new_year/snowfall_overlay.dart';
 import 'package:lumi_pass/common/gen/assets.gen.dart';
 import 'package:lumi_pass/common/router/app_router.dart';
 import 'package:lumi_pass/common/styles/app_color_scheme.dart';
@@ -204,7 +205,10 @@ class _SearchCategoriesPageState extends State<SearchCategoriesPage> {
 
     return Scaffold(
       backgroundColor: c.scaffoldBg,
-      body: SafeArea(
+      body:
+          // New Year snow; nothing unless `new_year_enabled`.
+          NewYearSnowBackdrop(
+              child: SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -326,7 +330,7 @@ class _SearchCategoriesPageState extends State<SearchCategoriesPage> {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 }

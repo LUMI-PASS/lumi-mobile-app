@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lumi_pass/common/widget/new_year/snowfall_overlay.dart';
 import 'package:lumi_pass/common/gen/assets.gen.dart';
 import 'package:lumi_pass/common/router/app_router.dart';
 import 'package:lumi_pass/common/styles/app_color_scheme.dart';
@@ -126,42 +127,50 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
         title: 'my_bookings'.tr(),
         leading: isTab ? const SizedBox.shrink() : null,
       ),
-      body: _showLoginPrompt
-          ? const _LoginPrompt()
-          : Column(
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 12.h),
-                  child: SegmentedTabSwitch(
-                    labels: ['active_bookings'.tr(), 'past_bookings'.tr()],
-                    position: _position,
-                    onSelect: _select,
-                  ),
-                ),
-                Expanded(
-                  child: _loading
-                      ? const _Shimmer()
-                      : _error != null
-                          ? _ErrorState(onRetry: _load)
-                          : PageView(
-                              controller: _pages,
-                              children: [
-                                _OrdersList(
-                                  orders: active,
-                                  onRefresh: _load,
-                                  header: const _HowToConfirmCard(),
-                                  emptyTitle: 'bookings_empty_upcoming'.tr(),
-                                ),
-                                _OrdersList(
-                                  orders: past,
-                                  onRefresh: _load,
-                                  emptyTitle: 'bookings_empty_past'.tr(),
-                                ),
-                              ],
-                            ),
-                ),
-              ],
-            ),
+      body:
+          // New Year snow; nothing unless `new_year_enabled`.
+          NewYearSnowBackdrop(
+              child: _showLoginPrompt
+                  ? const _LoginPrompt()
+                  : Column(
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 12.h),
+                          child: SegmentedTabSwitch(
+                            labels: [
+                              'active_bookings'.tr(),
+                              'past_bookings'.tr()
+                            ],
+                            position: _position,
+                            onSelect: _select,
+                          ),
+                        ),
+                        Expanded(
+                          child: _loading
+                              ? const _Shimmer()
+                              : _error != null
+                                  ? _ErrorState(onRetry: _load)
+                                  : PageView(
+                                      controller: _pages,
+                                      children: [
+                                        _OrdersList(
+                                          orders: active,
+                                          onRefresh: _load,
+                                          header: const _HowToConfirmCard(),
+                                          emptyTitle:
+                                              'bookings_empty_upcoming'.tr(),
+                                        ),
+                                        _OrdersList(
+                                          orders: past,
+                                          onRefresh: _load,
+                                          emptyTitle:
+                                              'bookings_empty_past'.tr(),
+                                        ),
+                                      ],
+                                    ),
+                        ),
+                      ],
+                    )),
     );
   }
 }

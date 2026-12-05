@@ -986,3 +986,10 @@ document_public_offer,Публичная оферта,Ommaviy offerta,Public off
 document_privacy_policy,Политика конфиденциальности,Maxfiylik siyosati,Privacy policy
 document_open_hint,Откроется в браузере,Brauzerda ochiladi,Opens in your browser
 document_open_failed,Не удалось открыть документ,Hujjatni ochib bo‘lmadi,Could not open the document
+new_year_countdown_title,Новый {} год,Yangi {}-yil,New Year {}
+new_year_days,дн.,kun,days
+new_year_hours,ч,soat,hours
+new_year_minutes,мин,daqiqa,min
+new_year_seconds,сек,soniya,sec
+new_year_greeting,С Новым годом!,Yangi yil muborak!,Happy New Year!
+new_year_greeting_sub,Пусть год будет полон ярких занятий,Yil yorqin mashg‘ulotlarga to‘la bo‘lsin,May your year be full of bright activities

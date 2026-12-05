@@ -1,5 +1,10 @@
 import 'package:flutter/foundation.dart'
-    show defaultTargetPlatform, kIsWeb, TargetPlatform;
+    show
+        ValueNotifier,
+        debugPrint,
+        defaultTargetPlatform,
+        kIsWeb,
+        TargetPlatform;
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,8 +38,7 @@ class RemoteConfigService {
   /// Support's phone in international form.
   static const _defaultPhone = '+998957117000';
 
-  String get _telegramRaw =>
-      _string('support_telegram', _defaultTelegram);
+  String get _telegramRaw => _string('support_telegram', _defaultTelegram);
 
   String get supportPhone => _string('support_phone', _defaultPhone);
 
@@ -118,6 +122,34 @@ class RemoteConfigService {
   /// "explored a few pages" moment asks. See
   /// [StoreReviewService.detailPageExplored].
   int get storeReviewDetailViews => _int('store_review_detail_views', 3);
+
+  // ─── New Year theme ────────────────────────────────────────────────────────
+
+  /// `new_year_enabled` from the console: snow on Home and Profile, the New
+  /// Year countdown card and the New Year app icon. **Ships OFF**: missing,
+  /// empty or false hides all of it.
+  ///
+  /// A notifier rather than a getter so the theme turns on and off live: it is
+  /// refreshed after every activate, including the realtime updates
+  /// [init] subscribes to, and the widgets listening to it rebuild.
+  final ValueNotifier<bool> newYearEnabled = ValueNotifier(false);
+
+  /// False until [newYearEnabled] holds a value actually read from Remote
+  /// Config. Before that its `false` is only the starting placeholder, and the
+  /// app icon switch must not act on it: on Android that queued the usual icon
+  /// over the New Year one (Wisdom hit this).
+  final ValueNotifier<bool> newYearLoaded = ValueNotifier(false);
+
+  /// Debug-only override for trying the theme without the console:
+  /// `--dart-define=NEW_YEAR_FORCE=true`. Release builds ignore it.
+  static const _forceNewYear = bool.fromEnvironment('NEW_YEAR_FORCE') &&
+      !bool.fromEnvironment('dart.vm.product');
+
+  void _refreshNewYear() {
+    newYearEnabled.value =
+        _forceNewYear || (_remoteConfig?.getBool('new_year_enabled') ?? false);
+    newYearLoaded.value = true;
+  }
 
   // ─── Yandex MapKit key ─────────────────────────────────────────────────────
   // MapKit is handed its key natively — `MainApplication.onCreate` on Android,
@@ -244,6 +276,7 @@ class RemoteConfigService {
         'store_review_min_launches': 3,
         'store_review_cooldown_days': 120,
         'store_review_detail_views': 3,
+        'new_year_enabled': false,
       });
 
       await _remoteConfig?.setConfigSettings(RemoteConfigSettings(
@@ -251,15 +284,45 @@ class RemoteConfigService {
         minimumFetchInterval: const Duration(minutes: 5),
       ));
 
+      // The values activated on the previous launch load from disk in the
+      // background on iOS; read before that and every key is its default.
+      // Wisdom's New Year icon flipped to the usual one and straight back
+      // (two system alerts) until it waited for this.
+      await _remoteConfig?.ensureInitialized();
       await _remoteConfig?.fetchAndActivate();
     } catch (_) {}
 
     _initialized = true;
+    _refreshNewYear();
+    _listenForUpdates();
 
     // Only once Remote Config actually came up: with no `_remoteConfig` every
     // read returns the compiled-in fallback, and writing that to the cache
     // would overwrite a perfectly good build-time key with a guess.
     if (_remoteConfig != null) await _cacheYandexMapKitKey();
+  }
+
+  /// Realtime Remote Config: a console change is activated as soon as it is
+  /// published, so the New Year switch takes effect without a relaunch. Not on
+  /// web, where the plugin has no realtime stream.
+  void _listenForUpdates() {
+    final rc = _remoteConfig;
+    if (rc == null || kIsWeb) return;
+    try {
+      rc.onConfigUpdated.listen(
+        (_) async {
+          try {
+            await rc.activate();
+            _refreshNewYear();
+          } catch (e) {
+            debugPrint('RemoteConfig activate failed: $e');
+          }
+        },
+        onError: (Object e) => debugPrint('RemoteConfig realtime error: $e'),
+      );
+    } catch (e) {
+      debugPrint('RemoteConfig realtime unavailable: $e');
+    }
   }
 
   /// Leaves the MapKit key where the native bootstrap can find it on the next

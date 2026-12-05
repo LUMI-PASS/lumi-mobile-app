@@ -6,6 +6,19 @@ abstract final class AppColors {
 
   static const brandPurple = Color(0xFFA752C7);
   static const brandPink = Color(0xFFFC6F95);
+
+  // New Year theme (Remote Config `new_year_enabled`). The gold is the
+  // sparkle over the "i" in the Lumi logo; the snow falls with a few of those
+  // sparkles in it, which is what makes it Lumi's snow rather than anyone's.
+  static const newYearGold = Color(0xFFFFD200);
+  static const newYearGoldDeep = Color(0xFFFFA800);
+
+  /// Light theme's snow: a pale brand lilac, since white is invisible on the
+  /// near-white page. Dark uses [white].
+  static const lightSnowFlake = Color(0xFFD9C2EA);
+
+  /// The New Year card's deep winter-night violet, under the brand gradient.
+  static const newYearNight = Color(0xFF5B2A9E);
   static const onBrand = Color(0xFFFFFFFF);
 
   static const link = Color(0xFF5735FF);

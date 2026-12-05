@@ -1,4 +1,6 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:lumi_pass/common/widget/new_year/snowfall_overlay.dart';
+import 'package:lumi_pass/common/widget/new_year/new_year_countdown_card.dart';
 import 'package:lumi_pass/common/styles/app_color_scheme.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
@@ -75,28 +77,31 @@ class HomePage extends BasePage<HomeCubit, HomeBuildable, HomeListenable> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: c.overlayStyle,
       child: Scaffold(
-        body: Column(
-          children: [
-            SizedBox(height: topInset + 8.h),
-            ValueListenableBuilder<String?>(
-              valueListenable: displayNameNotifier,
-              builder: (_, nameOverride, __) {
-                final storage = getIt<Storage>();
-                final name = nameOverride ??
-                    state.homeModel?.data?.forUser?.firstName ??
-                    storage.parentName.call() ??
-                    'User';
-                return HomeHeader(
-                  name: name,
-                  onSearchTap: () => context.router
-                      .push(SearchDiscoveryRoute(autofocusSearch: true)),
-                  onProfileTap: () => openProfileTab(context),
-                );
-              },
-            ),
-            8.verticalSpace,
-            Expanded(child: _buildContent(context, state)),
-          ],
+        // New Year snow behind the feed; nothing unless `new_year_enabled`.
+        body: NewYearSnowBackdrop(
+          child: Column(
+            children: [
+              SizedBox(height: topInset + 8.h),
+              ValueListenableBuilder<String?>(
+                valueListenable: displayNameNotifier,
+                builder: (_, nameOverride, __) {
+                  final storage = getIt<Storage>();
+                  final name = nameOverride ??
+                      state.homeModel?.data?.forUser?.firstName ??
+                      storage.parentName.call() ??
+                      'User';
+                  return HomeHeader(
+                    name: name,
+                    onSearchTap: () => context.router
+                        .push(SearchDiscoveryRoute(autofocusSearch: true)),
+                    onProfileTap: () => openProfileTab(context),
+                  );
+                },
+              ),
+              8.verticalSpace,
+              Expanded(child: _buildContent(context, state)),
+            ],
+          ),
         ),
       ),
     );
@@ -163,6 +168,14 @@ class HomePage extends BasePage<HomeCubit, HomeBuildable, HomeListenable> {
               ),
               if (_categories(state).isNotEmpty)
                 SliverToBoxAdapter(child: _buildCategories(context, state)),
+              // New Year countdown — only while `new_year_enabled` is on. Under
+              // the categories rather than on top: straight above the carousel
+              // it read as a second banner.
+              SliverToBoxAdapter(
+                child: NewYearCountdownCard(
+                  padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 12.h),
+                ),
+              ),
               // What a Lumi Coin pack buys, then the courses row.
               //
               // No fallback: with no coin activities to show — the feature off,

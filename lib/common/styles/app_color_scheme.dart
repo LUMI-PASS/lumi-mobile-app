@@ -12,6 +12,7 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     required this.pageBg,
     required this.surface,
     required this.coinBand,
+    required this.snowFlake,
     required this.coinStage,
     required this.coinPanel,
     required this.trialBand,
@@ -71,6 +72,10 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
   /// in both themes, pale in light and deep in dark: see
   /// [AppColors.lightCoinBand].
   final Color coinBand;
+
+  /// New Year snow (see `SnowfallOverlay`): a pale lilac in light, where white
+  /// flakes would vanish on the near-white page, plain white in dark.
+  final Color snowFlake;
 
   /// Page colour of the Lumi Coin screens — the shelf, its checkout and the
   /// "coins are yours" page. The pack's own colour washes off the top edge
@@ -177,6 +182,7 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     pageBg: AppColors.lightCanvas,
     surface: AppColors.white,
     coinBand: AppColors.lightCoinBand,
+    snowFlake: AppColors.lightSnowFlake,
     coinStage: AppColors.lightCoinStage,
     coinPanel: AppColors.white,
     trialBand: AppColors.lightTrialBand,
@@ -214,6 +220,7 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     pageBg: AppColors.ink,
     surface: AppColors.darkSurface,
     coinBand: AppColors.darkCoinBand,
+    snowFlake: AppColors.white,
     coinStage: AppColors.ink,
     coinPanel: AppColors.darkSurface,
     trialBand: AppColors.darkTrialBand,
@@ -264,6 +271,7 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     Color? pageBg,
     Color? surface,
     Color? coinBand,
+    Color? snowFlake,
     Color? coinStage,
     Color? coinPanel,
     Color? trialBand,
@@ -300,6 +308,7 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
       pageBg: pageBg ?? this.pageBg,
       surface: surface ?? this.surface,
       coinBand: coinBand ?? this.coinBand,
+      snowFlake: snowFlake ?? this.snowFlake,
       coinStage: coinStage ?? this.coinStage,
       coinPanel: coinPanel ?? this.coinPanel,
       trialBand: trialBand ?? this.trialBand,
@@ -341,6 +350,7 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
       pageBg: Color.lerp(pageBg, other.pageBg, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
       coinBand: Color.lerp(coinBand, other.coinBand, t)!,
+      snowFlake: Color.lerp(snowFlake, other.snowFlake, t)!,
       coinStage: Color.lerp(coinStage, other.coinStage, t)!,
       coinPanel: Color.lerp(coinPanel, other.coinPanel, t)!,
       trialBand: Color.lerp(trialBand, other.trialBand, t)!,

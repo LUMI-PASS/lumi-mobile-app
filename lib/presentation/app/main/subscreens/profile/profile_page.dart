@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:lumi_pass/common/widget/new_year/snowfall_overlay.dart';
 import 'package:lumi_pass/common/styles/app_color_scheme.dart';
 
 import 'package:auto_route/auto_route.dart';
@@ -361,262 +362,268 @@ class ProfilePage
     final referral = state.referral;
     return Scaffold(
       backgroundColor: c.scaffoldBg,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (showBanner)
-              _DeletedInfoBar(onDismiss: () => cubit.dismissDeletedBanner()),
-            Padding(
-              padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 12.h),
-              // The title row's right half is otherwise empty, so the mascot
-              // rides along there — on screen immediately, without costing the
-              // list a row of its own. Decorative only, hence no tap target.
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'profile_title'.tr(),
-                          style:
-                              AppText.heading20.copyWith(color: c.textPrimary),
-                        ),
-                        // The name the screen already knows, said once at the
-                        // top. Dropped for a guest, who has no name to greet.
-                        if (!showGuest) ...[
-                          2.kh,
-                          Text(
-                            'profile_greeting'.tr(args: [displayName]),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.regular13
-                                .copyWith(color: c.textSecondary),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  8.kw,
-                  Assets.images.mascot.mascotHello.image(
-                    width: 48.w,
-                    height: 48.w,
-                    fit: BoxFit.contain,
-                    excludeFromSemantics: true,
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: RefreshIndicator(
-                color: AppColors.brandPurple,
-                onRefresh: () => context.read<ProfileCubit>().load(),
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(
-                    16.w,
-                    4.h,
-                    16.w,
-                    24.h + 64.0 + MediaQuery.of(context).viewPadding.bottom,
-                  ),
+      // New Year snow behind the page; nothing unless `new_year_enabled`.
+      body: NewYearSnowBackdrop(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (showBanner)
+                _DeletedInfoBar(onDismiss: () => cubit.dismissDeletedBanner()),
+              Padding(
+                padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 12.h),
+                // The title row's right half is otherwise empty, so the mascot
+                // rides along there — on screen immediately, without costing the
+                // list a row of its own. Decorative only, hence no tap target.
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    if (showGuest)
-                      _GuestProfileHeader(
-                        onLogin: () =>
-                            context.router.replaceAll([LoginRoute()]),
-                      )
-                    else
-                      _ProfileHeaderCard(
-                        name: displayName,
-                        phone: user?.phoneNumber,
-                        onEdit: user == null
-                            ? null
-                            : () => _openAccountDetails(context, cubit, user),
-                      ),
-                    // Lumi Coin — the headline of the screen, straight under
-                    // the name. Not the cashback wallet: coins are bought in
-                    // packs and pay for an activity outright. It exists only
-                    // while packs are on sale (or coins are still held), so
-                    // before the first pack is created nothing here hints at
-                    // it.
-                    //
-                    // Its own Builder so the `watch` belongs to an element
-                    // that is actually building, and only the hero rebuilds
-                    // when the balance moves.
-                    if (!showGuest)
-                      Builder(
-                        builder: (context) {
-                          final newCoins = watchNewCoins(context);
-                          if (!newCoins.isVisible) {
-                            return const SizedBox.shrink();
-                          }
-                          return Padding(
-                            padding: EdgeInsets.only(top: 12.h),
-                            child: ProfileCoinHero(
-                              coins: newCoins,
-                              onTap: () => context.router.push(NewCoinsRoute()),
-                            ),
-                          );
-                        },
-                      ),
-                    // Services — what the screen is FOR: the bookings, and the
-                    // cards that pay for them.
-                    //
-                    // The cashback wallet and the shop it spends in have no
-                    // tile here: Lumi Coin below is the one balance this
-                    // screen shows. Both are still reachable by deep link.
-                    //
-                    // Guests have none of this: no account, nothing to save a
-                    // card against.
-                    if (!showGuest) ...[
-                      16.kh,
-                      _SectionLabel('my_children'.tr()),
-                      10.kh,
-                      _ChildrenSection(
-                        children: state.children,
-                        onEdit: (child) =>
-                            _openChildDetails(context, cubit, child),
-                        onAdd: () => _openChildDetails(context, cubit, null),
-                      ),
-                    ],
-                    if (!showGuest) ...[
-                      // No "Services" heading: two tiles that say what
-                      // they are do not need a title, and it cost a row.
-                      16.kh,
-                      Row(
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Expanded(
-                            child: _QuickTile(
-                              iconAsset: _ProfileIcons.bookings,
-                              label: 'my_bookings'.tr(),
-                              subtitle: 'all_my_bookings'.tr(),
-                              onTap: () =>
-                                  context.router.push(const MyBookingsRoute()),
-                            ),
+                          Text(
+                            'profile_title'.tr(),
+                            style: AppText.heading20
+                                .copyWith(color: c.textPrimary),
                           ),
-                          12.kw,
-                          Expanded(
-                            child: _QuickTile(
-                              iconAsset: _ProfileIcons.cards,
-                              label: 'my_cards'.tr(),
-                              subtitle: 'payment_methods'.tr(),
-                              onTap: () =>
-                                  context.router.push(const MyCardsRoute()),
+                          // The name the screen already knows, said once at the
+                          // top. Dropped for a guest, who has no name to greet.
+                          if (!showGuest) ...[
+                            2.kh,
+                            Text(
+                              'profile_greeting'.tr(args: [displayName]),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.regular13
+                                  .copyWith(color: c.textSecondary),
                             ),
-                          ),
+                          ],
                         ],
                       ),
-                      // The referral programme: the invite card while it runs,
-                      // and the way to enter someone else's code while this
-                      // account may still take one. Both vanish with the
-                      // programme switch, and while `referrals/me` is unknown.
-                      if (referral != null && referral.canInvite) ...[
-                        12.kh,
-                        ReferralInviteCard(
-                          me: referral,
-                          onTap: () =>
-                              context.router.push(const ReferralRoute()),
-                        ),
-                      ],
-                      // Entering someone else's code lives on the referral
-                      // screen, one tap behind the row above — not as a
-                      // second referral row here.
-                    ],
-                    16.kh,
-                    _SectionLabel('settings_title'.tr()),
-                    10.kh,
-                    const _ThemeToggleRow(),
-                    8.kh,
-                    SettingsMenuRow(
-                      iconAsset: _ProfileIcons.language,
-                      label: 'select_language'.tr(),
-                      trailingValue: context.locale.languageCode.toUpperCase(),
-                      onTap: () =>
-                          context.router.push(const ChangeLanguageRoute()),
                     ),
-                    8.kh,
-                    SettingsMenuRow(
-                      iconAsset: _ProfileIcons.share,
-                      label: 'share_app'.tr(),
-                      subtitle: 'share_app_subtitle'.tr(),
-                      onTap: () => _shareApp(context),
+                    8.kw,
+                    Assets.images.mascot.mascotHello.image(
+                      width: 48.w,
+                      height: 48.w,
+                      fit: BoxFit.contain,
+                      excludeFromSemantics: true,
                     ),
-                    // Native prompt, store page as fallback — the Wisdom app's
-                    // behaviour. See StoreReviewService.rateFromButton.
-                    8.kh,
-                    SettingsMenuRow(
-                      icon: Icons.star_outline_rounded,
-                      label: 'rate_app'.tr(),
-                      subtitle: 'rate_app_subtitle'.tr(),
-                      onTap: StoreReviewService.instance.rateFromButton,
-                    ),
-                    // Help follows straight on, in the same list: three
-                    // rows did not earn a heading of their own.
-                    8.kh,
-                    SettingsMenuRow(
-                      iconAsset: _ProfileIcons.faq,
-                      label: 'faq'.tr(),
-                      subtitle: 'faq_subtitle'.tr(),
-                      onTap: () => context.router.push(const FaqRoute()),
-                    ),
-                    // The offer and the privacy policy. Reachable from the
-                    // app itself, not only from the consent line on sign-in:
-                    // both stores require a standing link to the policy, and
-                    // somebody already signed in has no sign-in screen left.
-                    8.kh,
-                    SettingsMenuRow(
-                      iconAsset: _ProfileIcons.documents,
-                      label: 'documents_title'.tr(),
-                      subtitle: 'documents_subtitle'.tr(),
-                      onTap: () => context.router.push(const DocumentsRoute()),
-                    ),
-                    // Dropped outright when the console has blanked both
-                    // contacts — a support row that opens an empty sheet is
-                    // worse than no row.
-                    if (RemoteConfigService.instance.hasSupportTelegram ||
-                        RemoteConfigService.instance.hasSupportPhone) ...[
-                      8.kh,
-                      SettingsMenuRow(
-                        iconAsset: _ProfileIcons.supportRow,
-                        label: 'contact_support'.tr(),
-                        subtitle: 'contact_support_subtitle'.tr(),
-                        onTap: () => _showSupportSheet(context),
-                      ),
-                    ],
-                    if (!showGuest) ...[
-                      8.kh,
-                      SettingsMenuRow(
-                        iconAsset: _ProfileIcons.logout,
-                        label: 'logout_account'.tr(),
-                        danger: true,
-                        onTap: () => _showLogoutSheet(context),
-                      ),
-                    ],
-                    if (!showGuest &&
-                        RuntimeEnv.isSwitcherPhone(user?.phoneNumber)) ...[
-                      12.kh,
-                      _DevEnvToggleTile(
-                        onSwitch: () async {
-                          await context.read<ProfileCubit>().logout();
-                        },
-                      ),
-                    ],
-                    if (!showGuest &&
-                        _isPrivilegedPhone(user?.phoneNumber)) ...[
-                      12.kh,
-                      const _FcmTokenTile(),
-                    ],
-                    16.kh,
-                    const _VersionLabel(),
                   ],
                 ),
               ),
-            ),
-          ],
+              Expanded(
+                child: RefreshIndicator(
+                  color: AppColors.brandPurple,
+                  onRefresh: () => context.read<ProfileCubit>().load(),
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(
+                      16.w,
+                      4.h,
+                      16.w,
+                      24.h + 64.0 + MediaQuery.of(context).viewPadding.bottom,
+                    ),
+                    children: [
+                      if (showGuest)
+                        _GuestProfileHeader(
+                          onLogin: () =>
+                              context.router.replaceAll([LoginRoute()]),
+                        )
+                      else
+                        _ProfileHeaderCard(
+                          name: displayName,
+                          phone: user?.phoneNumber,
+                          onEdit: user == null
+                              ? null
+                              : () => _openAccountDetails(context, cubit, user),
+                        ),
+                      // Lumi Coin — the headline of the screen, straight under
+                      // the name. Not the cashback wallet: coins are bought in
+                      // packs and pay for an activity outright. It exists only
+                      // while packs are on sale (or coins are still held), so
+                      // before the first pack is created nothing here hints at
+                      // it.
+                      //
+                      // Its own Builder so the `watch` belongs to an element
+                      // that is actually building, and only the hero rebuilds
+                      // when the balance moves.
+                      if (!showGuest)
+                        Builder(
+                          builder: (context) {
+                            final newCoins = watchNewCoins(context);
+                            if (!newCoins.isVisible) {
+                              return const SizedBox.shrink();
+                            }
+                            return Padding(
+                              padding: EdgeInsets.only(top: 12.h),
+                              child: ProfileCoinHero(
+                                coins: newCoins,
+                                onTap: () =>
+                                    context.router.push(NewCoinsRoute()),
+                              ),
+                            );
+                          },
+                        ),
+                      // Services — what the screen is FOR: the bookings, and the
+                      // cards that pay for them.
+                      //
+                      // The cashback wallet and the shop it spends in have no
+                      // tile here: Lumi Coin below is the one balance this
+                      // screen shows. Both are still reachable by deep link.
+                      //
+                      // Guests have none of this: no account, nothing to save a
+                      // card against.
+                      if (!showGuest) ...[
+                        16.kh,
+                        _SectionLabel('my_children'.tr()),
+                        10.kh,
+                        _ChildrenSection(
+                          children: state.children,
+                          onEdit: (child) =>
+                              _openChildDetails(context, cubit, child),
+                          onAdd: () => _openChildDetails(context, cubit, null),
+                        ),
+                      ],
+                      if (!showGuest) ...[
+                        // No "Services" heading: two tiles that say what
+                        // they are do not need a title, and it cost a row.
+                        16.kh,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _QuickTile(
+                                iconAsset: _ProfileIcons.bookings,
+                                label: 'my_bookings'.tr(),
+                                subtitle: 'all_my_bookings'.tr(),
+                                onTap: () => context.router
+                                    .push(const MyBookingsRoute()),
+                              ),
+                            ),
+                            12.kw,
+                            Expanded(
+                              child: _QuickTile(
+                                iconAsset: _ProfileIcons.cards,
+                                label: 'my_cards'.tr(),
+                                subtitle: 'payment_methods'.tr(),
+                                onTap: () =>
+                                    context.router.push(const MyCardsRoute()),
+                              ),
+                            ),
+                          ],
+                        ),
+                        // The referral programme: the invite card while it runs,
+                        // and the way to enter someone else's code while this
+                        // account may still take one. Both vanish with the
+                        // programme switch, and while `referrals/me` is unknown.
+                        if (referral != null && referral.canInvite) ...[
+                          12.kh,
+                          ReferralInviteCard(
+                            me: referral,
+                            onTap: () =>
+                                context.router.push(const ReferralRoute()),
+                          ),
+                        ],
+                        // Entering someone else's code lives on the referral
+                        // screen, one tap behind the row above — not as a
+                        // second referral row here.
+                      ],
+                      16.kh,
+                      _SectionLabel('settings_title'.tr()),
+                      10.kh,
+                      const _ThemeToggleRow(),
+                      8.kh,
+                      SettingsMenuRow(
+                        iconAsset: _ProfileIcons.language,
+                        label: 'select_language'.tr(),
+                        trailingValue:
+                            context.locale.languageCode.toUpperCase(),
+                        onTap: () =>
+                            context.router.push(const ChangeLanguageRoute()),
+                      ),
+                      8.kh,
+                      SettingsMenuRow(
+                        iconAsset: _ProfileIcons.share,
+                        label: 'share_app'.tr(),
+                        subtitle: 'share_app_subtitle'.tr(),
+                        onTap: () => _shareApp(context),
+                      ),
+                      // Native prompt, store page as fallback — the Wisdom app's
+                      // behaviour. See StoreReviewService.rateFromButton.
+                      8.kh,
+                      SettingsMenuRow(
+                        icon: Icons.star_outline_rounded,
+                        label: 'rate_app'.tr(),
+                        subtitle: 'rate_app_subtitle'.tr(),
+                        onTap: StoreReviewService.instance.rateFromButton,
+                      ),
+                      // Help follows straight on, in the same list: three
+                      // rows did not earn a heading of their own.
+                      8.kh,
+                      SettingsMenuRow(
+                        iconAsset: _ProfileIcons.faq,
+                        label: 'faq'.tr(),
+                        subtitle: 'faq_subtitle'.tr(),
+                        onTap: () => context.router.push(const FaqRoute()),
+                      ),
+                      // The offer and the privacy policy. Reachable from the
+                      // app itself, not only from the consent line on sign-in:
+                      // both stores require a standing link to the policy, and
+                      // somebody already signed in has no sign-in screen left.
+                      8.kh,
+                      SettingsMenuRow(
+                        iconAsset: _ProfileIcons.documents,
+                        label: 'documents_title'.tr(),
+                        subtitle: 'documents_subtitle'.tr(),
+                        onTap: () =>
+                            context.router.push(const DocumentsRoute()),
+                      ),
+                      // Dropped outright when the console has blanked both
+                      // contacts — a support row that opens an empty sheet is
+                      // worse than no row.
+                      if (RemoteConfigService.instance.hasSupportTelegram ||
+                          RemoteConfigService.instance.hasSupportPhone) ...[
+                        8.kh,
+                        SettingsMenuRow(
+                          iconAsset: _ProfileIcons.supportRow,
+                          label: 'contact_support'.tr(),
+                          subtitle: 'contact_support_subtitle'.tr(),
+                          onTap: () => _showSupportSheet(context),
+                        ),
+                      ],
+                      if (!showGuest) ...[
+                        8.kh,
+                        SettingsMenuRow(
+                          iconAsset: _ProfileIcons.logout,
+                          label: 'logout_account'.tr(),
+                          danger: true,
+                          onTap: () => _showLogoutSheet(context),
+                        ),
+                      ],
+                      if (!showGuest &&
+                          RuntimeEnv.isSwitcherPhone(user?.phoneNumber)) ...[
+                        12.kh,
+                        _DevEnvToggleTile(
+                          onSwitch: () async {
+                            await context.read<ProfileCubit>().logout();
+                          },
+                        ),
+                      ],
+                      if (!showGuest &&
+                          _isPrivilegedPhone(user?.phoneNumber)) ...[
+                        12.kh,
+                        const _FcmTokenTile(),
+                      ],
+                      16.kh,
+                      const _VersionLabel(),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
