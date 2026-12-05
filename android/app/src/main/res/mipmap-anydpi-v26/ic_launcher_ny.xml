@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- New Year icon (Remote Config new_year_enabled), as an adaptive icon.
+     A plain square image is shrunk by the launcher into a white circle on
+     Android 8+; as two layers the night art fills the launcher's own shape.
+     The foreground is the art at 80 of the 108dp canvas, so the whole
+     wordmark sits inside the visible 72dp circle; the background is the
+     art's edge violet, showing only where a launcher crops wider. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+  <background android:drawable="@color/ic_launcher_ny_background"/>
+  <foreground android:drawable="@drawable/ic_launcher_ny_foreground"/>
+</adaptive-icon>

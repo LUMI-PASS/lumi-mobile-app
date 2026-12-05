@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Edge violet of the New Year icon art; see mipmap-anydpi-v26/ic_launcher_ny.xml. -->
+    <color name="ic_launcher_ny_background">#340871</color>
+</resources>
