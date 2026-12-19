@@ -11,6 +11,7 @@ import 'package:lumi_pass/data/service/referral/referral_coordinator.dart';
 import 'package:lumi_pass/data/storage/storage.dart';
 import 'package:lumi_pass/data/service/saved_activity_store.dart';
 import 'package:lumi_pass/di/injection.dart';
+import 'package:lumi_pass/domain/repo/auth/auth_repository.dart';
 import 'package:lumi_pass/domain/repo/home/home_repository.dart';
 import 'package:lumi_pass/domain/repo/referrals/referral_repository.dart';
 import 'package:lumi_pass/presentation/app/cubit/app_cubit.dart';
@@ -132,8 +133,24 @@ class ProfileCubit extends BaseCubit<ProfileBuildable, ProfileListenable> {
     getIt<AppCubit>().clearSession();
   }
 
+  /// The server-side half of signing out, which used to be skipped:
+  /// [AuthRepository.logout] logs `logout`, unregisters this phone's push
+  /// token and clears the analytics user id. Without it a signed-out phone kept
+  /// receiving the previous account's pushes (the backend still mapped the
+  /// device token to them) and later events were attributed to that account.
+  /// Runs before [_clearSession] because it needs the access token and user id
+  /// still in storage. Best-effort and capped, so a bad network never blocks
+  /// signing out.
+  Future<void> _signOutRemotely() async {
+    try {
+      await getIt<AuthRepository>()
+          .logout()
+          .timeout(const Duration(seconds: 5));
+    } catch (_) {}
+  }
+
   Future<void> logout() => callable(
-        future: _clearSession(),
+        future: _signOutRemotely().then((_) => _clearSession()),
         buildOnStart: () => buildable.copyWith(isLoading: true),
         invokeOnData: (data) => const ProfileListenable(
           effect: ProfileEffect.login,
