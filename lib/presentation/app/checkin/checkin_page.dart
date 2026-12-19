@@ -143,9 +143,7 @@ class _CheckinPageState extends State<CheckinPage> {
             16.w, 8.h, 16.w, MediaQuery.of(context).viewPadding.bottom + 24.h),
         children: [
           _BranchHeader(c: c, branch: data.branch),
-          20.verticalSpace,
-          _SectionLabel(c: c, text: 'checkin_today'.tr()),
-          8.verticalSpace,
+          24.verticalSpace,
           if (todays.isEmpty)
             _Message(
               c: c,
@@ -155,6 +153,8 @@ class _CheckinPageState extends State<CheckinPage> {
               inline: true,
             )
           else ...[
+            _SectionLabel(c: c, text: 'checkin_today'.tr()),
+            10.verticalSpace,
             for (final t in todays) ...[
               _TicketCard(
                 c: c,
@@ -164,21 +164,11 @@ class _CheckinPageState extends State<CheckinPage> {
               ),
               12.verticalSpace,
             ],
-            Text(
-              'checkin_show_staff'.tr(),
-              textAlign: TextAlign.center,
-              style: AppText.regular14.copyWith(color: c.textSecondary),
-            ),
           ],
           if (upcoming.isNotEmpty) ...[
-            24.verticalSpace,
+            16.verticalSpace,
             _SectionLabel(c: c, text: 'checkin_upcoming'.tr()),
-            4.verticalSpace,
-            Text(
-              'checkin_not_today_hint'.tr(),
-              style: AppText.regular12.copyWith(color: c.textMuted),
-            ),
-            8.verticalSpace,
+            10.verticalSpace,
             for (final t in upcoming) ...[
               _TicketCard(c: c, ticket: t, loading: false, onCheckIn: null),
               12.verticalSpace,
@@ -186,6 +176,50 @@ class _CheckinPageState extends State<CheckinPage> {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// "19 Dek" from a `YYYY-MM-DD` ticket date.
+String _shortDate(String ymd) {
+  final d = DateTime.tryParse(ymd);
+  if (d == null) return ymd;
+  return '${d.day} ${'month_short_${d.month}'.tr()}';
+}
+
+/// A rounded tile: the network image, or a brand tile with [fallback] on it.
+class _Thumb extends StatelessWidget {
+  const _Thumb({required this.url, required this.size, required this.fallback});
+
+  final String? url;
+  final double size;
+  final SvgGenImage fallback;
+
+  @override
+  Widget build(BuildContext context) {
+    final tile = Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(gradient: AppGradients.brand),
+      child: fallback.svg(
+        width: size * 0.42,
+        height: size * 0.42,
+        colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+      ),
+    );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(size * 0.28),
+      child: url == null
+          ? tile
+          : CachedNetworkImage(
+              imageUrl: url!,
+              width: size,
+              height: size,
+              fit: BoxFit.cover,
+              placeholder: (_, __) => tile,
+              errorWidget: (_, __, ___) => tile,
+            ),
     );
   }
 }
@@ -198,60 +232,37 @@ class _BranchHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final image = sanitizeImageUrl(branch.partnerLogo ?? branch.image);
-    final subtitle = [
-      if (branch.partnerTitle != null && branch.partnerTitle != branch.title)
-        branch.partnerTitle!,
-      if (branch.address != null) branch.address!,
-    ].join(' · ');
-    return Container(
-      padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(16.r),
-      ),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12.r),
-            child: SizedBox(
-              width: 56.w,
-              height: 56.w,
-              child: image != null
-                  ? CachedNetworkImage(
-                      imageUrl: image,
-                      fit: BoxFit.cover,
-                      placeholder: (_, __) => ColoredBox(color: c.control),
-                      errorWidget: (_, __, ___) => ColoredBox(color: c.control),
-                    )
-                  : ColoredBox(color: c.control),
-            ),
-          ),
-          12.horizontalSpace,
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+    return Row(
+      children: [
+        _Thumb(
+          url: sanitizeImageUrl(branch.image ?? branch.partnerLogo),
+          size: 52.w,
+          fallback: Assets.icons.location,
+        ),
+        12.horizontalSpace,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                branch.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.semibold18.copyWith(color: c.textPrimary),
+              ),
+              if (branch.address != null) ...[
+                2.verticalSpace,
                 Text(
-                  branch.title,
-                  maxLines: 2,
+                  branch.address!,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.semibold18.copyWith(color: c.textPrimary),
+                  style: AppText.regular13.copyWith(color: c.textSecondary),
                 ),
-                if (subtitle.isNotEmpty) ...[
-                  4.verticalSpace,
-                  Text(
-                    subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.regular12.copyWith(color: c.textSecondary),
-                  ),
-                ],
               ],
-            ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -276,114 +287,116 @@ class _TicketCard extends StatelessWidget {
       t.activityName,
       if (t.subcourseName != null) t.subcourseName!,
     ].where((s) => s.isNotEmpty).join(' · ');
+    final when = [
+      _shortDate(t.ticketDate),
+      if (t.timeRange != null) t.timeRange!,
+    ].join(' · ');
+    final footer = _footer(t);
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16.r),
-      child: ColoredBox(
+    return Container(
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
         color: c.surface,
-        child: Stack(
-          children: [
-            const Positioned.fill(
-              child: DecoratedBox(
-                decoration:
-                    BoxDecoration(gradient: AppGradients.ticketStubGlow),
+        borderRadius: BorderRadius.circular(20.r),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              _Thumb(
+                url: sanitizeImageUrl(t.activityImage),
+                size: 56.w,
+                fallback: Assets.icons.detail.icCalendar,
               ),
-            ),
-            Padding(
-              padding: EdgeInsets.all(16.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Assets.icons.logoTransparent.image(
-                        width: 80.w,
-                        height: 32.h,
-                        fit: BoxFit.cover,
-                      ),
-                      const Spacer(),
-                      _attendanceChip(t.attendance),
-                    ],
-                  ),
-                  12.verticalSpace,
-                  Text(
-                    'ticket_number'.tr(args: [t.ticketNo]),
-                    style: AppText.semibold18
-                        .copyWith(fontSize: 24.sp, color: c.textPrimary),
-                  ),
-                  if (title.isNotEmpty) ...[
-                    4.verticalSpace,
+              12.horizontalSpace,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
                       title,
-                      style: AppText.semibold14.copyWith(color: c.textPrimary),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.semibold16.copyWith(color: c.textPrimary),
                     ),
-                  ],
-                  6.verticalSpace,
-                  Text(
-                    [
-                      '${'ticket_date_label'.tr()} ${t.ticketDate}',
-                      if (t.timeRange != null)
-                        '${'ticket_time_label'.tr()} ${t.timeRange}',
-                    ].join('   '),
-                    style: AppText.regular14.copyWith(color: c.textSecondary),
-                  ),
-                  if (t.attendance == CheckinAttendance.attended &&
-                      t.attendedAt != null) ...[
-                    6.verticalSpace,
+                    4.verticalSpace,
                     Text(
-                      'checkin_done_at'.tr(
-                          args: [DateFormat('HH:mm').format(t.attendedAt!)]),
-                      style: AppText.regular12.copyWith(color: AppColors.green),
+                      '$when  ·  №${t.ticketNo}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.regular13.copyWith(color: c.textSecondary),
                     ),
                   ],
-                  if (t.canCheckIn &&
-                      t.attendance == CheckinAttendance.none) ...[
-                    16.verticalSpace,
-                    CommonButton.elevated(
-                      text: 'checkin_im_here'.tr(),
-                      loading: loading,
-                      enabled: onCheckIn != null,
-                      onPressed: onCheckIn,
-                    ),
-                  ],
-                ],
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+          if (footer != null) ...[16.verticalSpace, footer],
+        ],
       ),
     );
   }
-}
 
-/// The mark on a ticket, or nothing while it is unmarked.
-Widget _attendanceChip(CheckinAttendance attendance) {
-  switch (attendance) {
-    case CheckinAttendance.attended:
-      return _Chip(color: AppColors.green, text: 'checkin_done'.tr());
-    case CheckinAttendance.notAttended:
-      return _Chip(color: AppColors.error, text: 'checkin_marked_missed'.tr());
-    case CheckinAttendance.none:
-    case CheckinAttendance.unknown:
-      return const SizedBox.shrink();
+  /// The one thing to do or know about this ticket, or nothing.
+  Widget? _footer(CheckinTicket t) {
+    switch (t.attendance) {
+      case CheckinAttendance.attended:
+        return _StatusRow(
+          color: AppColors.green,
+          text: 'checkin_done'.tr(),
+          trailing: t.attendedAt != null
+              ? DateFormat('HH:mm').format(t.attendedAt!)
+              : null,
+        );
+      case CheckinAttendance.notAttended:
+        return _StatusRow(
+            color: AppColors.error, text: 'checkin_marked_missed'.tr());
+      case CheckinAttendance.none:
+      case CheckinAttendance.unknown:
+        if (!t.canCheckIn) return null;
+        return CommonButton.elevated(
+          text: 'checkin_im_here'.tr(),
+          loading: loading,
+          enabled: onCheckIn != null,
+          onPressed: onCheckIn,
+        );
+    }
   }
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip({required this.color, required this.text});
+/// A tinted full-width row standing where the button was: the outcome.
+class _StatusRow extends StatelessWidget {
+  const _StatusRow({required this.color, required this.text, this.trailing});
 
   final Color color;
   final String text;
+  final String? trailing;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 13.h),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(40.r),
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(14.r),
       ),
-      child: Text(text, style: AppText.semibold12.copyWith(color: color)),
+      child: Row(
+        children: [
+          Assets.icons.notification.tick.svg(
+            width: 20.w,
+            height: 20.w,
+            colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+          ),
+          10.horizontalSpace,
+          Expanded(
+            child: Text(text,
+                style: AppText.semibold14.copyWith(color: color)),
+          ),
+          if (trailing != null)
+            Text(trailing!, style: AppText.semibold14.copyWith(color: color)),
+        ],
+      ),
     );
   }
 }
@@ -396,7 +409,7 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(text, style: AppText.semibold18.copyWith(color: c.textSection));
+    return Text(text, style: AppText.semibold16.copyWith(color: c.textPrimary));
   }
 }
 
@@ -411,10 +424,10 @@ class _Message extends StatelessWidget {
   Widget build(BuildContext context) {
     final child = Container(
       width: double.infinity,
-      padding: EdgeInsets.all(20.w),
+      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 28.h),
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(20.r),
       ),
       child: Text(
         text,
