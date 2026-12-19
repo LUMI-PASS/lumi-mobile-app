@@ -7,6 +7,7 @@ import 'package:lumi_pass/common/gen/assets.gen.dart';
 import 'package:lumi_pass/common/router/app_router.dart';
 import 'package:lumi_pass/common/styles/app_color_scheme.dart';
 import 'package:lumi_pass/common/styles/app_colors.dart';
+import 'package:lumi_pass/common/styles/app_gradients.dart';
 import 'package:lumi_pass/common/styles/app_text_styles.dart';
 import 'package:lumi_pass/common/widget/frosted_card.dart';
 import 'package:lumi_pass/data/api_model/order/day_booking.dart';
@@ -187,11 +188,27 @@ class _TodayBookingCard extends StatelessWidget {
                 ],
               ),
             ),
-            6.horizontalSpace,
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 20.sp,
-              color: c.textPlaceholder,
+            8.horizontalSpace,
+            // At the door this is the screen a parent has open, so the way to
+            // check in sits on the booking itself rather than in a corner.
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => context.router.push(const QrScannerRoute()),
+              child: Container(
+                width: 44.w,
+                height: 44.w,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                  gradient: AppGradients.brand,
+                  shape: BoxShape.circle,
+                ),
+                child: Assets.icons.icQrScan.svg(
+                  width: 22.w,
+                  height: 22.w,
+                  colorFilter:
+                      const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                ),
+              ),
             ),
           ],
         ),
