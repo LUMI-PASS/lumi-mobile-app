@@ -953,7 +953,7 @@ telegram_login_unavailable,Вход через Telegram сейчас недос�
 how_to_confirm_title,Как подтвердить посещение?,Tashrif qanday tasdiqlanadi?,How is a visit confirmed?
 how_to_confirm_step1,Приходите в центр по указанному адресу к началу занятия,Mashg‘ulot boshlanishiga ko‘rsatilgan manzildagi markazga keling,Come to the centre at the listed address by the start of the lesson
 how_to_confirm_step2,Отсканируйте QR-код у входа,Kirishdagi QR-kodni skanerlang,Scan the QR code at the entrance
-how_to_confirm_step3,"Нажмите «Я на месте», и статус брони сменится на «Посещено»","«Men shu yerdaman» tugmasini bosing va bron holati «Tashrif buyurilgan»ga o‘zgaradi","Tap «I'm here» and the booking changes to «Visited»"
+how_to_confirm_step3,Нажмите «Я на месте»,«Men shu yerdaman» tugmasini bosing,Tap «I'm here»
 how_to_confirm_note,"Если QR-кода нет, назовите номер билета — без него центр не сможет отметить посещение","QR-kod bo‘lmasa, chipta raqamini ayting — usiz markaz tashrifni belgilay olmaydi","No QR code? Give your ticket number — without it the centre can't mark your visit"
 collapse,Свернуть,Yig‘ish,Collapse
 bookings_empty_upcoming,Запланированных занятий нет,Rejalashtirilgan mashg‘ulotlar yo‘q,No upcoming lessons
