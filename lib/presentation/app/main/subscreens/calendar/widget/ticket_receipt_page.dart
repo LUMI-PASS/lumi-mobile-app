@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lumi_pass/common/extensions/date_extensions.dart';
 import 'package:lumi_pass/common/gen/assets.gen.dart';
+import 'package:lumi_pass/common/router/app_router.dart';
 import 'package:lumi_pass/common/styles/app_color_scheme.dart';
 import 'package:lumi_pass/common/styles/app_colors.dart';
 import 'package:lumi_pass/common/styles/app_gradients.dart';
@@ -108,7 +109,22 @@ class _TicketReceiptPageState extends State<TicketReceiptPage> {
 
     return Scaffold(
       backgroundColor: c.scaffoldBg,
-      appBar: BaseAppBar(title: 'ticket_details'.tr()),
+      appBar: BaseAppBar(
+        title: 'ticket_details'.tr(),
+        actions: [
+          // At the door: scan the centre's QR to check this ticket in.
+          if (t.status.toLowerCase() != 'canceled')
+            IconButton(
+              tooltip: 'checkin_scan_action'.tr(),
+              onPressed: () => context.router.push(const QrScannerRoute()),
+              icon: Assets.icons.icQrScan.svg(
+                width: 24,
+                height: 24,
+                colorFilter: ColorFilter.mode(c.textPrimary, BlendMode.srcIn),
+              ),
+            ),
+        ],
+      ),
       body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
         child: _TicketCard(
@@ -561,8 +577,7 @@ class _StatusChip extends StatelessWidget {
         color: color,
         borderRadius: BorderRadius.circular(48.r),
       ),
-      child: Text(label,
-          style: AppText.medium10.copyWith(color: Colors.white)),
+      child: Text(label, style: AppText.medium10.copyWith(color: Colors.white)),
     );
   }
 }

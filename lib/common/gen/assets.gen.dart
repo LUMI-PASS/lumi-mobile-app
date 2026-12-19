@@ -173,6 +173,9 @@ class $AssetsIconsGen {
   /// File path: assets/icons/ic_map.svg
   SvgGenImage get icMap => const SvgGenImage('assets/icons/ic_map.svg');
 
+  /// File path: assets/icons/ic_qr_scan.svg
+  SvgGenImage get icQrScan => const SvgGenImage('assets/icons/ic_qr_scan.svg');
+
   /// File path: assets/icons/info_dis.svg
   SvgGenImage get infoDis => const SvgGenImage('assets/icons/info_dis.svg');
 
@@ -313,6 +316,7 @@ class $AssetsIconsGen {
         icFilter,
         icLogout,
         icMap,
+        icQrScan,
         infoDis,
         location,
         locationPrimary,

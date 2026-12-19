@@ -993,3 +993,21 @@ new_year_minutes,мин,daqiqa,min
 new_year_seconds,сек,soniya,sec
 new_year_greeting,С Новым годом!,Yangi yil muborak!,Happy New Year!
 new_year_greeting_sub,Пусть год будет полон ярких занятий,Yil yorqin mashg‘ulotlarga to‘la bo‘lsin,May your year be full of bright activities
+checkin_scan_title,Сканируйте QR центра,Markaz QR kodini skanerlang,Scan the centre's QR
+checkin_scan_hint,Наведите камеру на QR-код Lumi у входа в центр,Kamerani markaz kirishidagi Lumi QR kodiga qarating,Point the camera at the Lumi QR code at the centre's entrance
+checkin_scan_action,Сканировать QR,QR skanerlash,Scan QR
+checkin_not_lumi_qr,Это не QR-код центра Lumi,Bu Lumi markazining QR kodi emas,This isn't a Lumi centre QR code
+checkin_camera_denied,"Разрешите доступ к камере в настройках, чтобы сканировать QR","QR skanerlash uchun sozlamalarda kameraga ruxsat bering","Allow camera access in Settings to scan the QR"
+checkin_title,Отметка в центре,Markazda belgilanish,Check in
+checkin_today,Сегодня,Bugun,Today
+checkin_upcoming,Предстоящие,Kelgusi,Upcoming
+checkin_im_here,Я на месте,Men shu yerdaman,I'm here
+checkin_done,Вы отмечены,Siz belgilandingiz,You're checked in
+checkin_done_at,Отмечено в {},{} da belgilandi,Checked in at {}
+checkin_marked_missed,Центр отметил: не пришли,Markaz belgiladi: kelmadi,The centre marked this as missed
+checkin_no_tickets,"У вас нет билетов в этот центр","Bu markazga chiptangiz yo‘q","You have no tickets for this centre"
+checkin_no_tickets_today,"Сегодня у вас нет билетов в этот центр","Bugun bu markazga chiptangiz yo‘q","You have no tickets for this centre today"
+checkin_not_today_hint,Отметиться можно в день занятия,Mashg‘ulot kuni belgilanish mumkin,You can check in on the day of the class
+checkin_failed,Не удалось отметиться. Попробуйте ещё раз,Belgilanib bo‘lmadi. Qayta urinib ko‘ring,Couldn't check in. Please try again
+checkin_branch_not_found,Центр не найден,Markaz topilmadi,Centre not found
+checkin_show_staff,Покажите этот экран сотруднику центра,Ushbu ekranni markaz xodimiga ko‘rsating,Show this screen to the centre's staff

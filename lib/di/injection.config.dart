@@ -45,6 +45,7 @@ import 'package:lumi_pass/domain/repo/auth/auth_api.dart' as _i79;
 import 'package:lumi_pass/domain/repo/auth/auth_repository.dart' as _i652;
 import 'package:lumi_pass/domain/repo/banners/banner_click_reporter.dart'
     as _i812;
+import 'package:lumi_pass/domain/repo/checkin/checkin_api.dart' as _i981;
 import 'package:lumi_pass/domain/repo/courses/courses_api.dart' as _i298;
 import 'package:lumi_pass/domain/repo/favorites/favorites_api.dart' as _i109;
 import 'package:lumi_pass/domain/repo/home/home_api.dart' as _i433;
@@ -174,6 +175,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i109.FavoritesApi>(() => _i109.FavoritesApi(gh<_i361.Dio>()));
     gh.factory<_i323.ShopApi>(() => _i323.ShopApi(gh<_i361.Dio>()));
     gh.factory<_i605.WalletApi>(() => _i605.WalletApi(gh<_i361.Dio>()));
+    gh.factory<_i981.CheckinApi>(() => _i981.CheckinApi(gh<_i361.Dio>()));
     gh.factory<_i259.NewCoinsApi>(() => _i259.NewCoinsApi(gh<_i361.Dio>()));
     gh.factory<_i1041.InterestsApi>(() => _i1041.InterestsApi(gh<_i361.Dio>()));
     gh.factory<_i376.NotificationsApi>(

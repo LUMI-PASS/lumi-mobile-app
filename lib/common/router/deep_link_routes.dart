@@ -204,6 +204,16 @@ abstract final class DeepLinkRoutes {
     'course': const DeepLinkRoute(mode: DeepLinkNavMode.root, build: _buildClass),
     'activity': const DeepLinkRoute(mode: DeepLinkNavMode.root, build: _buildClass),
     'branch': const DeepLinkRoute(mode: DeepLinkNavMode.root, build: _buildBranch),
+    // What a centre's printed QR poster encodes: the parent's tickets at that
+    // branch, with "I'm here" on today's. Scanned with the phone camera it
+    // arrives here; scanned in-app, QrScannerPage reads it with [resolve].
+    'checkin': DeepLinkRoute(
+      mode: DeepLinkNavMode.root,
+      build: (params) {
+        final id = params['id'];
+        return (id == null || id.isEmpty) ? null : CheckinRoute(branchId: id);
+      },
+    ),
     'category': const DeepLinkRoute(mode: DeepLinkNavMode.root, build: _buildCategory),
     'discovery': DeepLinkRoute(
       mode: DeepLinkNavMode.root,

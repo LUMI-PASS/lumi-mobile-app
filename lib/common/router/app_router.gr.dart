@@ -131,6 +131,18 @@ abstract class _$AppRouter extends RootStackRouter {
         child: const ChangeLanguagePage(),
       );
     },
+    CheckinRoute.name: (routeData) {
+      final pathParams = routeData.inheritedPathParams;
+      final args = routeData.argsAs<CheckinRouteArgs>(
+          orElse: () => CheckinRouteArgs(branchId: pathParams.getString('id')));
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: CheckinPage(
+          key: args.key,
+          branchId: args.branchId,
+        ),
+      );
+    },
     ChildDetailRoute.name: (routeData) {
       final args = routeData.argsAs<ChildDetailRouteArgs>(
           orElse: () => const ChildDetailRouteArgs());
@@ -312,6 +324,12 @@ abstract class _$AppRouter extends RootStackRouter {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
         child: ProfilePage(key: args.key),
+      );
+    },
+    QrScannerRoute.name: (routeData) {
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: const QrScannerPage(),
       );
     },
     ReferralRoute.name: (routeData) {
@@ -904,6 +922,45 @@ class ChangeLanguageRoute extends PageRouteInfo<void> {
   static const String name = 'ChangeLanguageRoute';
 
   static const PageInfo<void> page = PageInfo<void>(name);
+}
+
+/// generated route for
+/// [CheckinPage]
+class CheckinRoute extends PageRouteInfo<CheckinRouteArgs> {
+  CheckinRoute({
+    Key? key,
+    required String branchId,
+    List<PageRouteInfo>? children,
+  }) : super(
+          CheckinRoute.name,
+          args: CheckinRouteArgs(
+            key: key,
+            branchId: branchId,
+          ),
+          rawPathParams: {'id': branchId},
+          initialChildren: children,
+        );
+
+  static const String name = 'CheckinRoute';
+
+  static const PageInfo<CheckinRouteArgs> page =
+      PageInfo<CheckinRouteArgs>(name);
+}
+
+class CheckinRouteArgs {
+  const CheckinRouteArgs({
+    this.key,
+    required this.branchId,
+  });
+
+  final Key? key;
+
+  final String branchId;
+
+  @override
+  String toString() {
+    return 'CheckinRouteArgs{key: $key, branchId: $branchId}';
+  }
 }
 
 /// generated route for
@@ -1502,6 +1559,20 @@ class ProfileRouteArgs {
   String toString() {
     return 'ProfileRouteArgs{key: $key}';
   }
+}
+
+/// generated route for
+/// [QrScannerPage]
+class QrScannerRoute extends PageRouteInfo<void> {
+  const QrScannerRoute({List<PageRouteInfo>? children})
+      : super(
+          QrScannerRoute.name,
+          initialChildren: children,
+        );
+
+  static const String name = 'QrScannerRoute';
+
+  static const PageInfo<void> page = PageInfo<void>(name);
 }
 
 /// generated route for

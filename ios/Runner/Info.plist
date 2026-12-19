@@ -83,7 +83,7 @@
 	<key>FacebookAdvertiserIDCollectionEnabled</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>This app needs access to your camera to take photos for your child's profile.</string>
+	<string>Lumi uses the camera to scan a centre's QR code at check-in and to take photos for your child's profile.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>This app needs access to your photo library to select photos for your child's profile.</string>
 	<key>UIApplicationSceneManifest</key>

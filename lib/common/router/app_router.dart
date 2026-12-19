@@ -71,6 +71,8 @@ import '../../presentation/app/profile/referral/referral_page.dart';
 import '../../presentation/app/profile/wallet/wallet_page.dart';
 import '../../presentation/app/main/subscreens/calendar/widget/schedule_detail_page.dart';
 import '../../presentation/app/main/subscreens/calendar/widget/ticket_receipt_page.dart';
+import '../../presentation/app/checkin/checkin_page.dart';
+import '../../presentation/app/checkin/qr_scanner_page.dart';
 import '../../presentation/app/main/subscreens/calendar/widget/fiscal_receipt_page.dart';
 import '../../presentation/app/notifications/notifications_page.dart';
 import 'empty_route.dart';
@@ -164,6 +166,8 @@ class AppRouter extends _$AppRouter {
     AutoRoute(page: FaqRoute.page),
     AutoRoute(page: BookingDetailRoute.page),
     AutoRoute(page: TicketReceiptRoute.page),
+    AutoRoute(page: QrScannerRoute.page),
+    AutoRoute(page: CheckinRoute.page),
     AutoRoute(page: FiscalReceiptRoute.page),
     AutoRoute(page: MyBookingsRoute.page),
     // Shorts is off the bar for now; Home's "view as reels" pushes it.
