@@ -126,6 +126,20 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
       appBar: BaseAppBar(
         title: 'my_bookings'.tr(),
         leading: isTab ? const SizedBox.shrink() : null,
+        actions: [
+          // At the door: scan the centre's printed QR to check in.
+          IconButton(
+            tooltip: 'checkin_scan_action'.tr(),
+            onPressed: () => context.router.push(const QrScannerRoute()),
+            icon: Assets.icons.icQrScan.svg(
+              width: 24,
+              height: 24,
+              colorFilter:
+                  ColorFilter.mode(colors.textPrimary, BlendMode.srcIn),
+            ),
+          ),
+          SizedBox(width: 8.w),
+        ],
       ),
       body:
           // New Year snow; nothing unless `new_year_enabled`.

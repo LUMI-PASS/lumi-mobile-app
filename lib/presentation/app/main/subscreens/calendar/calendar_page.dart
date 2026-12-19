@@ -141,30 +141,12 @@ class _CalendarBodyState extends State<_CalendarBody> {
           padding: EdgeInsets.only(
             top: MediaQuery.of(context).viewPadding.top + 16.h,
             left: 16.w,
-            // The scan button's own 8px tap padding lines its glyph up with
-            // the 16px content edge.
-            right: 8.w,
+            right: 16.w,
             bottom: 12.h,
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'tab_bookings'.tr(),
-                  style: AppText.heading20.copyWith(color: c.textPrimary),
-                ),
-              ),
-              // Scan the centre's printed QR to check in at the door.
-              IconButton(
-                tooltip: 'checkin_scan_action'.tr(),
-                onPressed: () => context.router.push(const QrScannerRoute()),
-                icon: Assets.icons.icQrScan.svg(
-                  width: 26,
-                  height: 26,
-                  colorFilter: ColorFilter.mode(c.textPrimary, BlendMode.srcIn),
-                ),
-              ),
-            ],
+          child: Text(
+            'tab_bookings'.tr(),
+            style: AppText.heading20.copyWith(color: c.textPrimary),
           ),
         ),
         Padding(
