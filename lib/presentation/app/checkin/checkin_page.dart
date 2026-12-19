@@ -294,7 +294,6 @@ class _TicketCard extends StatelessWidget {
     final footer = _footer(t);
 
     return Container(
-      padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: BorderRadius.circular(20.r),
@@ -302,37 +301,44 @@ class _TicketCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              _Thumb(
-                url: sanitizeImageUrl(t.activityImage),
-                size: 56.w,
-                fallback: Assets.icons.detail.icCalendar,
-              ),
-              12.horizontalSpace,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.semibold16.copyWith(color: c.textPrimary),
-                    ),
-                    4.verticalSpace,
-                    Text(
-                      '$when  ·  №${t.ticketNo}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.regular13.copyWith(color: c.textSecondary),
-                    ),
-                  ],
+          Padding(
+            padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 16.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Assets.icons.logoTransparent.image(
+                  width: 64.w,
+                  height: 26.h,
+                  fit: BoxFit.contain,
+                  alignment: Alignment.centerLeft,
                 ),
-              ),
-            ],
+                12.verticalSpace,
+                Text(
+                  'ticket_number'.tr(args: [t.ticketNo]),
+                  style: AppText.semibold18
+                      .copyWith(fontSize: 24.sp, color: c.textPrimary),
+                ),
+                if (title.isNotEmpty) ...[
+                  4.verticalSpace,
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.semibold14.copyWith(color: c.textPrimary),
+                  ),
+                ],
+                4.verticalSpace,
+                Text(
+                  when,
+                  style: AppText.regular14.copyWith(color: c.textSecondary),
+                ),
+              ],
+            ),
           ),
-          if (footer != null) ...[16.verticalSpace, footer],
+          if (footer != null) ...[
+            _TearLine(color: c.border),
+            Padding(padding: EdgeInsets.all(16.w), child: footer),
+          ],
         ],
       ),
     );
@@ -440,4 +446,42 @@ class _Message extends StatelessWidget {
       child: Padding(padding: EdgeInsets.all(24.w), child: child),
     );
   }
+}
+
+/// The dashed line a paper ticket tears along, between its stub and its body.
+class _TearLine extends StatelessWidget {
+  const _TearLine({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: CustomPaint(
+        size: Size(double.infinity, 1.h),
+        painter: _DashPainter(color),
+      ),
+    );
+  }
+}
+
+class _DashPainter extends CustomPainter {
+  _DashPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    const dash = 6.0, gap = 4.0;
+    for (double x = 0; x < size.width; x += dash + gap) {
+      canvas.drawLine(Offset(x, 0), Offset(x + dash, 0), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashPainter old) => old.color != color;
 }
