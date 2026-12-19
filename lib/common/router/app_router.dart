@@ -22,7 +22,6 @@ import 'package:lumi_pass/presentation/app/home/class_detail/widgets/booking_pag
 import 'package:lumi_pass/presentation/app/home/see_all/classes_grid_page.dart';
 import 'package:lumi_pass/presentation/app/home/see_all/interests_grid_page.dart';
 import 'package:lumi_pass/presentation/app/main/main_page.dart';
-import 'package:lumi_pass/presentation/app/main/subscreens/calendar/calendar_page.dart';
 import 'package:lumi_pass/presentation/app/main/subscreens/home/home_page.dart';
 import 'package:lumi_pass/presentation/app/main/subscreens/map/map_page.dart';
 import 'package:lumi_pass/presentation/app/main/subscreens/profile/profile_page.dart';

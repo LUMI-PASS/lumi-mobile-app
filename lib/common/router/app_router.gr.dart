@@ -119,12 +119,6 @@ abstract class _$AppRouter extends RootStackRouter {
         ),
       );
     },
-    CalendarRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: CalendarPage(),
-      );
-    },
     ChangeLanguageRoute.name: (routeData) {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
@@ -894,20 +888,6 @@ class BranchesMapRouteArgs {
   String toString() {
     return 'BranchesMapRouteArgs{key: $key, branches: $branches, categories: $categories, selectedCategories: $selectedCategories, initialFilter: $initialFilter, initialSearchTerm: $initialSearchTerm, handoff: $handoff}';
   }
-}
-
-/// generated route for
-/// [CalendarPage]
-class CalendarRoute extends PageRouteInfo<void> {
-  const CalendarRoute({List<PageRouteInfo>? children})
-      : super(
-          CalendarRoute.name,
-          initialChildren: children,
-        );
-
-  static const String name = 'CalendarRoute';
-
-  static const PageInfo<void> page = PageInfo<void>(name);
 }
 
 /// generated route for

@@ -58,7 +58,6 @@ void main() {
       NewCoinsRoute.name,
       ProfileRoute.name,
     ]);
-    expect(names, isNot(contains(CalendarRoute.name)));
   });
 
   test('the pushed shelf still carries its arguments', () {

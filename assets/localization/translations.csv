@@ -1004,11 +1004,8 @@ checkin_today,Сегодня,Bugun,Today
 checkin_upcoming,Предстоящие,Kelgusi,Upcoming
 checkin_im_here,Я на месте,Men shu yerdaman,I'm here
 checkin_done,Вы отмечены,Siz belgilandingiz,You're checked in
-checkin_done_at,Отмечено в {},{} da belgilandi,Checked in at {}
 checkin_marked_missed,Центр отметил: не пришли,Markaz belgiladi: kelmadi,The centre marked this as missed
 checkin_no_tickets,"У вас нет билетов в этот центр","Bu markazga chiptangiz yo‘q","You have no tickets for this centre"
 checkin_no_tickets_today,"Сегодня у вас нет билетов в этот центр","Bugun bu markazga chiptangiz yo‘q","You have no tickets for this centre today"
-checkin_not_today_hint,Отметиться можно в день занятия,Mashg‘ulot kuni belgilanish mumkin,You can check in on the day of the class
 checkin_failed,Не удалось отметиться. Попробуйте ещё раз,Belgilanib bo‘lmadi. Qayta urinib ko‘ring,Couldn't check in. Please try again
 checkin_branch_not_found,Центр не найден,Markaz topilmadi,Centre not found
-checkin_show_staff,Покажите этот экран сотруднику центра,Ushbu ekranni markaz xodimiga ko‘rsating,Show this screen to the centre's staff
