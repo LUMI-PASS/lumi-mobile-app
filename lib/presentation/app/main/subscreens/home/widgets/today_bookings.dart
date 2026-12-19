@@ -194,16 +194,16 @@ class _TodayBookingCard extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               onTap: () => context.router.push(const QrScannerRoute()),
               child: Container(
-                width: 44.w,
-                height: 44.w,
+                width: 52.w,
+                height: 52.w,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: c.primary.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(14.r),
                 ),
                 child: Assets.icons.icQrScan.svg(
-                  width: 22.w,
-                  height: 22.w,
+                  width: 28.w,
+                  height: 28.w,
                   colorFilter: ColorFilter.mode(c.primary, BlendMode.srcIn),
                 ),
               ),
