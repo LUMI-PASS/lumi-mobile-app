@@ -126,20 +126,6 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
       appBar: BaseAppBar(
         title: 'my_bookings'.tr(),
         leading: isTab ? const SizedBox.shrink() : null,
-        actions: [
-          // At the door: scan the centre's printed QR to check in.
-          IconButton(
-            tooltip: 'checkin_scan_action'.tr(),
-            onPressed: () => context.router.push(const QrScannerRoute()),
-            icon: Assets.icons.icQrScan.svg(
-              width: 24,
-              height: 24,
-              colorFilter:
-                  ColorFilter.mode(colors.textPrimary, BlendMode.srcIn),
-            ),
-          ),
-          SizedBox(width: 8.w),
-        ],
       ),
       body:
           // New Year snow; nothing unless `new_year_enabled`.
@@ -170,7 +156,13 @@ class _MyBookingsPageState extends State<MyBookingsPage> {
                                         _OrdersList(
                                           orders: active,
                                           onRefresh: _load,
-                                          header: const _HowToConfirmCard(),
+                                          header: const Column(
+                                            children: [
+                                              _ScanBanner(),
+                                              SizedBox(height: 12),
+                                              _HowToConfirmCard(),
+                                            ],
+                                          ),
                                           emptyTitle:
                                               'bookings_empty_upcoming'.tr(),
                                         ),
@@ -612,6 +604,81 @@ class _ErrorState extends StatelessWidget {
                   'retry'.tr(),
                   style: AppText.semibold14.copyWith(color: colors.onPrimary),
                 ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// At the door: the way to check in, first thing on the bookings list. The
+/// centre's printed QR opens the check-in screen, where today's ticket gets
+/// "I'm here".
+class _ScanBanner extends StatelessWidget {
+  const _ScanBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => context.router.push(const QrScannerRoute()),
+      child: Container(
+        height: 132.h,
+        decoration: BoxDecoration(
+          color: c.primary.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(20.r),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          children: [
+            Positioned(
+              right: -4.w,
+              bottom: -6.h,
+              child: Assets.images.mascot.mascotQrCheckin.image(
+                height: 138.h,
+                fit: BoxFit.contain,
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(16.w, 18.h, 150.w, 16.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'checkin_banner_title'.tr(),
+                    maxLines: 2,
+                    style: AppText.semibold16.copyWith(color: c.textPrimary),
+                  ),
+                  const Spacer(),
+                  Container(
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+                    decoration: BoxDecoration(
+                      color: c.primary,
+                      borderRadius: BorderRadius.circular(40.r),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Assets.icons.icQrScan.svg(
+                          width: 18.w,
+                          height: 18.w,
+                          colorFilter: ColorFilter.mode(
+                              c.onPrimary, BlendMode.srcIn),
+                        ),
+                        8.horizontalSpace,
+                        Text(
+                          'checkin_scan_action'.tr(),
+                          style:
+                              AppText.semibold14.copyWith(color: c.onPrimary),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

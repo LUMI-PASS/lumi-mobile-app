@@ -996,6 +996,7 @@ new_year_greeting_sub,Пусть год будет полон ярких зан�
 checkin_scan_title,Сканируйте QR центра,Markaz QR kodini skanerlang,Scan the centre's QR
 checkin_scan_hint,Наведите камеру на QR-код Lumi у входа в центр,Kamerani markaz kirishidagi Lumi QR kodiga qarating,Point the camera at the Lumi QR code at the centre's entrance
 checkin_scan_action,Сканировать QR,QR skanerlash,Scan QR
+checkin_banner_title,Вы уже в центре?,Markazga yetib keldingizmi?,Already at the centre?
 checkin_not_lumi_qr,Это не QR-код центра Lumi,Bu Lumi markazining QR kodi emas,This isn't a Lumi centre QR code
 checkin_camera_denied,"Разрешите доступ к камере в настройках, чтобы сканировать QR","QR skanerlash uchun sozlamalarda kameraga ruxsat bering","Allow camera access in Settings to scan the QR"
 checkin_title,Отметка в центре,Markazda belgilanish,Check in
