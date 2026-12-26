@@ -334,10 +334,11 @@ class _NewCoinsPageState extends State<NewCoinsPage> {
   /// What buying [pack] gives, row by row. A figure the server did not send
   /// is a row left out.
   ///
-  /// No first-pack gift row: the "+N Lumi Coin" gift is no longer advertised
-  /// anywhere in the app, whatever `first_pack_bonus` the server sends.
+  /// The first-pack "+N Lumi Coin" gift is advertised again (2026-12-23) on
+  /// main packs, for as long as the server sends a `first_pack_bonus` above 0.
   List<NewCoinFeature> _featuresOf(NewCoinPack pack) {
     final isMain = _catalogue.main.any((p) => p.id == pack.id);
+    final bonus = isMain ? _catalogue.firstPackBonus : 0;
 
     // The price of one coin is not a row here: the pack is sold as a pack.
     return [
@@ -347,6 +348,13 @@ class _NewCoinsPageState extends State<NewCoinsPage> {
         body: 'new_coins_step3'.tr(),
         chip: 'new_coins_amount'.tr(args: [pack.coins.toGrouped()]),
       ),
+      if (bonus > 0)
+        NewCoinFeature(
+          icon: Icons.card_giftcard_rounded,
+          title: 'new_coins_feat_bonus_title'.tr(),
+          body: 'new_coins_feat_bonus_body'.tr(),
+          chip: 'new_coins_amount'.tr(args: ['+${bonus.toGrouped()}']),
+        ),
       if (pack.validDays > 0)
         NewCoinFeature(
           icon: Icons.schedule_rounded,

@@ -1011,3 +1011,5 @@ checkin_no_tickets,"У вас нет билетов в этот центр","Bu 
 checkin_no_tickets_today,"Сегодня у вас нет билетов в этот центр","Bugun bu markazga chiptangiz yo‘q","You have no tickets for this centre today"
 checkin_failed,Не удалось отметиться. Попробуйте ещё раз,Belgilanib bo‘lmadi. Qayta urinib ko‘ring,Couldn't check in. Please try again
 checkin_branch_not_found,Центр не найден,Markaz topilmadi,Centre not found
+new_coins_feat_bonus_title,Подарок к первому пакету,Birinchi paket sovg‘asi,First pack gift
+new_coins_feat_bonus_body,Начисляется один раз — при покупке первого пакета,Bir marta beriladi — birinchi paketni sotib olganingizda,Added once — when you buy your first pack

@@ -327,18 +327,14 @@ class _ClassDetailPageState extends State<ClassDetailPage> {
   /// calls to ask about their booking. Already trimmed of blanks by
   /// [BranchSummary.fromJson].
   ///
-  /// On an ACTIVITY, buyers only, unlike the clip above: these are for
-  /// questions about a booking that exists. Published on a browse page they
-  /// would route every pre-sales question past Lumi, to a centre with no
-  /// record of the caller.
-  ///
-  /// On a COURSE, everyone: courses are not sold in the app, they are listed,
-  /// and a parent ringing the centre is the point of the listing — the call
-  /// is counted in the centre's statistics ([ListingAction.callClick]).
-  List<String> get _venuePhones =>
-      (_isCourse && !_isCatalog) || _full?.viewerPurchased == true
-          ? (_full?.branch?.supportPhones ?? const <String>[])
-          : const <String>[];
+  /// Everyone sees them on any partner listing, course or activity, bought or
+  /// not (business decision, 2026-12-23: partners are reachable directly).
+  /// Each call is counted in the centre's statistics
+  /// ([ListingAction.callClick]). A catalogue row has none — it carries the
+  /// centre's socials instead.
+  List<String> get _venuePhones => !_isCatalog || _full?.viewerPurchased == true
+      ? (_full?.branch?.supportPhones ?? const <String>[])
+      : const <String>[];
 
   /// The rating as last answered by `PUT /classes/:id/rating`, once this viewer
   /// has rated on this page — newer than what [_full] was loaded with.
