@@ -409,7 +409,8 @@ class _NewCoinArtState extends State<NewCoinArt>
 
 /// The regular price of a discounted [pack], struck through and followed by a
 /// space, to sit in front of the price charged. Empty without a discount, so a
-/// line can always start with it.
+/// line can always start with it. Set smaller than any price it stands beside:
+/// the figure to read first is the one that is paid.
 TextSpan newCoinOldPriceSpan(NewCoinPack pack, Color color) {
   final old = pack.oldPrice;
   if (old == null) return const TextSpan();
@@ -419,6 +420,7 @@ TextSpan newCoinOldPriceSpan(NewCoinPack pack, Color color) {
         text: old.toRawUzsPrice(),
         style: TextStyle(
           color: color,
+          fontSize: 13.sp,
           fontWeight: FontWeight.w400,
           decoration: TextDecoration.lineThrough,
           decorationColor: color,
@@ -492,26 +494,33 @@ class NewCoinPackHeader extends StatelessWidget {
           ),
         ),
         8.kh,
-        // What it costs, and for how long — "159 000 so'm / 30 kun", with the
-        // regular price struck through in front while a discount runs.
+        // The regular price, on a line of its own over the one charged while a
+        // discount runs.
+        if (pack.oldPrice != null)
+          Text.rich(
+            newCoinOldPriceSpan(pack, muted),
+            style: AppText.semibold16.copyWith(color: muted),
+            maxLines: 1,
+          ),
+        // What it costs, and for how long — "159 000 so'm / 30 kun". The price
+        // is in full ink, the days are not.
         Text.rich(
           TextSpan(
             children: [
-              newCoinOldPriceSpan(pack, muted),
               TextSpan(text: pack.price.toRawUzsPrice()),
               if (pack.validDays > 0)
                 TextSpan(
                   text:
                       ' / ${'new_coins_days'.tr(args: ['${pack.validDays}'])}',
+                  style: TextStyle(color: muted),
                 ),
             ],
           ),
-          // On the Text, not the span: one style for the whole line, and the
-          // colour where the stage-contrast test reads it.
-          style: AppText.semibold16.copyWith(color: muted),
+          // The colour on the Text, where the stage-contrast test reads it.
+          style:
+              AppText.semibold16.copyWith(color: context.colors.textPrimary),
           textAlign: TextAlign.center,
-          // Two prices and the days may need a second line on a narrow phone.
-          maxLines: pack.oldPrice == null ? 1 : 2,
+          maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
       ],

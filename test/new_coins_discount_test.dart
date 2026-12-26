@@ -60,6 +60,24 @@ void main() {
     );
   });
 
+  testWidgets('the regular price sits over the one charged, and smaller',
+      (tester) async {
+    final spans = await struckThrough(tester, oldPrice: 1210000);
+    Finder line(String digits) => find.byWidgetPredicate(
+          (w) =>
+              w is RichText &&
+              w.text.toPlainText().replaceAll(RegExp(r'\D'), '').startsWith(
+                    digits,
+                  ),
+        );
+    expect(
+      tester.getBottomLeft(line('1210000')).dy,
+      lessThanOrEqualTo(tester.getTopLeft(line('1089000')).dy),
+    );
+    final charged = tester.widget<RichText>(line('1089000')).text.style!;
+    expect(spans.single.style!.fontSize, lessThan(charged.fontSize!));
+  });
+
   testWidgets('nothing is struck through without a discount', (tester) async {
     expect(await struckThrough(tester), isEmpty);
   });
