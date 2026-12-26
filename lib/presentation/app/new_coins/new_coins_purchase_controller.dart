@@ -17,6 +17,7 @@ import 'package:lumi_pass/domain/repo/new_coins/new_coins_repository.dart';
 import 'package:lumi_pass/domain/repo/orders/orders_api.dart';
 import 'package:lumi_pass/presentation/app/cubit/app_cubit.dart';
 import 'package:lumi_pass/presentation/app/home/class_detail/widgets/payment_sheets.dart';
+import 'package:lumi_pass/presentation/app/new_coins/free_pack_claim.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// What is being bought: a pack off the shelf. Coins are sold only as whole
@@ -103,6 +104,10 @@ class NewCoinsPurchaseController with WidgetsBindingObserver {
   num _payable(NewCoinPurchase purchase) =>
       _promoFor(purchase)?.totalAmount ?? purchase.price;
 
+  /// The applied promocode covers [pack] in full: there is nothing to charge,
+  /// so no payment method is asked for and none is sent.
+  bool isFree(NewCoinPack pack) => (promoFor(pack)?.totalAmount ?? 1) <= 0;
+
   /// A redirect checkout the buyer was sent off to pay. Those rails open an
   /// external app, so the only signal back is the OS resuming us — at which
   /// point this order is polled until it reads as paid.
@@ -187,9 +192,14 @@ class NewCoinsPurchaseController with WidgetsBindingObserver {
   /// A Buy button: pays with the rail already picked, or opens the chooser and
   /// pays with whatever comes back. The buyer has pressed Buy either way, so
   /// the pick completes that instruction. A pack goes out with the code
-  /// applied to it, if there is one.
+  /// applied to it, if there is one — and when that code covers the whole
+  /// price, no rail is asked for at all.
   Future<void> buy(NewCoinPurchase purchase, {String? cardBadge}) async {
     if (purchasing != null) return;
+    if (isFree(purchase.pack)) {
+      await _claimFree(purchase);
+      return;
+    }
     final picked = payment ?? await choosePayment(cardBadge: cardBadge);
     if (picked == null || !_mounted) return;
     await _pay(purchase, picked);
@@ -214,6 +224,59 @@ class NewCoinsPurchaseController with WidgetsBindingObserver {
       savedCardId: savedCardId,
       promocode: _promoFor(purchase)?.code,
     );
+  }
+
+  /// A pack its promocode made free. The server settles a zero total itself:
+  /// the order comes back already paid, with no gateway involved. An answer lost
+  /// on the way is asked for again, never bought again.
+  Future<void> _claimFree(NewCoinPurchase purchase) async {
+    // Read now: a later attempt may go out after the buyer has left the screen.
+    final lang = _context.locale.languageCode;
+    final code = _promoFor(purchase)?.code ?? '';
+    _set(() => purchasing = purchase.key);
+    getIt<AnalyticsService>().logEvent(
+      AnalyticsEvent.newCoinsPurchaseStarted,
+      params: {
+        'pack_id': purchase.pack.id,
+        'kind': purchase.pack.kindKey,
+        'coins': purchase.coins,
+        'payment_provider': 'free',
+        'amount': 0,
+      },
+    );
+    try {
+      final result = (await FreePackClaim.run(
+        packId: purchase.pack.id,
+        code: code,
+        send: (id) => _repo.purchasePack(
+          purchase.pack.id,
+          lang: lang,
+          promocode: code,
+          requestId: id,
+        ),
+      ))
+          .checkout;
+      if (!_mounted) {
+        // The coins came after the buyer left: the rest of the app shows them.
+        if (result.status == 'paid') getIt<AppCubit>().syncNewCoins();
+        return;
+      }
+      _set(() => purchasing = null);
+      if (result.status == 'paid') {
+        await _finish(purchase, result);
+        return;
+      }
+      // The code stopped covering the pack between the preview and here. The
+      // buyer agreed to pay nothing, so nothing is opened for them to pay: the
+      // code is dropped and the page goes back to the full price.
+      clearPromo();
+      onError('promo_invalid'.tr());
+    } catch (e) {
+      if (!_mounted) return;
+      final message = _errorMessage(e, promoSent: true);
+      _set(() => purchasing = null);
+      onError(message);
+    }
   }
 
   Future<void> _pay(NewCoinPurchase purchase, PaymentSelection payment) async {

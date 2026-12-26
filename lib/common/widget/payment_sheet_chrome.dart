@@ -153,6 +153,7 @@ class PaymentField extends StatelessWidget {
     this.onSubmitted,
     this.enabled = true,
     this.textCapitalization = TextCapitalization.none,
+    this.autocorrect = true,
     this.textInputAction,
   });
 
@@ -167,6 +168,7 @@ class PaymentField extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
   final bool enabled;
   final TextCapitalization textCapitalization;
+  final bool autocorrect;
   final TextInputAction? textInputAction;
 
   @override
@@ -191,6 +193,7 @@ class PaymentField extends StatelessWidget {
               onSubmitted: onSubmitted,
               enabled: enabled,
               textCapitalization: textCapitalization,
+              autocorrect: autocorrect,
               textInputAction: textInputAction,
               cursorColor: AppColors.link,
               style:

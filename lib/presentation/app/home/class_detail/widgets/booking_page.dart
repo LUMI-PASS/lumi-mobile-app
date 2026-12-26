@@ -63,6 +63,7 @@ import 'package:lumi_pass/presentation/app/home/class_detail/widgets/payment_she
 import 'package:lumi_pass/presentation/app/home/booking_complete/booking_complete_page.dart';
 import 'package:lumi_pass/common/utils/card_input_formatters.dart';
 import 'package:lumi_pass/common/utils/checkout_target.dart';
+import 'package:lumi_pass/presentation/app/profile/referral/widgets/referral_code_lookup.dart';
 
 const _kLookaheadDays = 30;
 
@@ -681,6 +682,12 @@ class _BookingPageState extends State<BookingPage> {
           child: TextField(
             controller: _promoCtrl,
             enabled: !_promoLoading,
+            // Latin capitals and digits, as codes are written: a Latin keyboard
+            // whatever the phone's language (with a number row on Android), and
+            // anything typed or pasted in small letters turned to capitals.
+            keyboardType: TextInputType.visiblePassword,
+            autocorrect: false,
+            inputFormatters: const [UpperCaseCodeFormatter()],
             textCapitalization: TextCapitalization.characters,
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _applyPromo(),

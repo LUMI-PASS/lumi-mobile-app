@@ -17,6 +17,7 @@ import 'package:lumi_pass/presentation/app/home/class_detail/widgets/payment_she
 import 'package:lumi_pass/presentation/app/new_coins/new_coins_purchase_controller.dart';
 import 'package:lumi_pass/presentation/app/new_coins/widgets/new_coins_widgets.dart';
 import 'package:lumi_pass/presentation/app/profile/cards/widgets/add_card_sheet.dart';
+import 'package:lumi_pass/presentation/app/profile/referral/widgets/referral_code_lookup.dart';
 
 /// What [NewCoinsCheckoutPage] pops with once the pack is paid for.
 typedef NewCoinsCheckoutResult = ({
@@ -111,6 +112,10 @@ class _NewCoinsCheckoutPageState extends State<NewCoinsCheckoutPage> {
   PromocodePreview? get _promo => _buyer.promoFor(_pack);
   num get _total => _promo?.totalAmount ?? _pack.price;
   bool get _paying => _buyer.purchasing != null;
+
+  /// A 100% promocode: nothing to charge, so the payment methods are hidden
+  /// and the button claims the pack instead of paying for it.
+  bool get _isFree => _buyer.isFree(_pack);
 
   @override
   void initState() {
@@ -220,6 +225,10 @@ class _NewCoinsCheckoutPageState extends State<NewCoinsCheckoutPage> {
     if (_promo == null && _promoCtrl.text.trim().isNotEmpty) {
       if (!await _applyPromo()) return;
     }
+    if (_isFree) {
+      await _buyer.buy(NewCoinPurchase.pack(_pack));
+      return;
+    }
     final payment = _buyer.payment;
     if (payment == null) {
       _showError('book_pick_payment'.tr());
@@ -314,8 +323,10 @@ class _NewCoinsCheckoutPageState extends State<NewCoinsCheckoutPage> {
                           // In the scroll, under the code — not pinned over
                           // the button: the card strip makes this block grow,
                           // and pinned it squeezed the receipt above it.
-                          22.verticalSpace,
-                          _paymentSection(),
+                          if (!_isFree) ...[
+                            22.verticalSpace,
+                            _paymentSection(),
+                          ],
                         ],
                       ),
                     ),
@@ -332,6 +343,7 @@ class _NewCoinsCheckoutPageState extends State<NewCoinsCheckoutPage> {
               child: NewCoinsBuyBar(
                 tone: widget.tone,
                 isLoading: _paying,
+                label: _isFree ? 'book_free_cta'.tr() : null,
                 onBuy: _promoBusy ? null : _pay,
               ),
             ),
@@ -539,6 +551,12 @@ class _NewCoinsCheckoutPageState extends State<NewCoinsCheckoutPage> {
           controller: _promoCtrl,
           hint: 'promo_hint'.tr(),
           enabled: !_promoBusy && !_paying,
+          // Latin capitals and digits, as codes are written: a Latin keyboard
+          // whatever the phone's language (with a number row on Android), and
+          // anything typed or pasted in small letters turned to capitals.
+          keyboardType: TextInputType.visiblePassword,
+          autocorrect: false,
+          inputFormatters: const [UpperCaseCodeFormatter()],
           textCapitalization: TextCapitalization.characters,
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _applyPromo(),

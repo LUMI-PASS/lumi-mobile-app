@@ -72,6 +72,8 @@ class NewCoinsApi {
     // Packs only — loose coins take no promocode, so this is not part of the
     // shared payment body.
     String? promocode,
+    // Names one claim of a pack its code made free, so it can be sent again.
+    String? requestId,
     bool test = false,
   }) {
     final code = promocode?.trim().toUpperCase();
@@ -79,6 +81,7 @@ class NewCoinsApi {
       'new-coins/packs/$packId/purchase',
       data: {
         if (code != null && code.isNotEmpty) 'promocode': code,
+        if (requestId != null) 'request_id': requestId,
         ..._paymentBody(
           lang: lang,
           paymentProvider: paymentProvider,

@@ -18,7 +18,8 @@ abstract class NewCoinsRepository {
   /// those for a saved card, which is charged by its own call afterwards.
   ///
   /// [promocode] discounts the pack; the returned checkout carries the
-  /// discounted amount. Loose coins take no code.
+  /// discounted amount. Loose coins take no code. [requestId] names one claim
+  /// of a pack the code made free — see `FreePackClaim`.
   Future<NewCoinPurchaseResult> purchasePack(
     String packId, {
     String? lang,
@@ -28,6 +29,7 @@ abstract class NewCoinsRepository {
     String? expireDate,
     String? savedCardId,
     String? promocode,
+    String? requestId,
     bool test = false,
   });
 }

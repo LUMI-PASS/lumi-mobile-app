@@ -58,12 +58,14 @@ class NewCoinsRepositoryImpl extends NewCoinsRepository {
     String? expireDate,
     String? savedCardId,
     String? promocode,
+    String? requestId,
     bool test = false,
   }) {
     return _api
         .purchasePack(
           packId,
           promocode: promocode,
+          requestId: requestId,
           lang: lang,
           paymentProvider: paymentProvider,
           returnUrl: returnUrl,
