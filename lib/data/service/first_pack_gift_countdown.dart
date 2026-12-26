@@ -126,6 +126,7 @@ class FirstPackGiftCountdown with WidgetsBindingObserver {
           android: AndroidNotificationDetails(
             _notificationChannel,
             'new_coins_feat_bonus_title'.tr(),
+            icon: 'ic_stat_lumi',
             // Seen without a sound: it is shown again when the app opens.
             importance: Importance.low,
             priority: Priority.low,
@@ -139,6 +140,8 @@ class FirstPackGiftCountdown with WidgetsBindingObserver {
             when: endsAt.millisecondsSinceEpoch,
             usesChronometer: true,
             chronometerCountDown: true,
+            // On the lock screen too, texts included.
+            visibility: NotificationVisibility.public,
             category: AndroidNotificationCategory.promo,
             color: AppColors.brandPurple,
           ),
