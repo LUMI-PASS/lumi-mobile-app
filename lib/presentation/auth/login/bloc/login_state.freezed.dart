@@ -18,6 +18,9 @@ final _privateConstructorUsedError = UnsupportedError(
 mixin _$LoginBuildable {
   bool get isSelected => throw _privateConstructorUsedError;
   bool get isLoading => throw _privateConstructorUsedError;
+
+  /// Opening Telegram's page, or finishing the login it returned.
+  bool get telegramLoading => throw _privateConstructorUsedError;
   bool get success => throw _privateConstructorUsedError;
   String? get errorPhone => throw _privateConstructorUsedError;
   String? get errorPassword => throw _privateConstructorUsedError;
@@ -36,6 +39,7 @@ abstract class $LoginBuildableCopyWith<$Res> {
   $Res call(
       {bool isSelected,
       bool isLoading,
+      bool telegramLoading,
       bool success,
       String? errorPhone,
       String? errorPassword});
@@ -56,6 +60,7 @@ class _$LoginBuildableCopyWithImpl<$Res, $Val extends LoginBuildable>
   $Res call({
     Object? isSelected = null,
     Object? isLoading = null,
+    Object? telegramLoading = null,
     Object? success = null,
     Object? errorPhone = freezed,
     Object? errorPassword = freezed,
@@ -68,6 +73,10 @@ class _$LoginBuildableCopyWithImpl<$Res, $Val extends LoginBuildable>
       isLoading: null == isLoading
           ? _value.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+      telegramLoading: null == telegramLoading
+          ? _value.telegramLoading
+          : telegramLoading // ignore: cast_nullable_to_non_nullable
               as bool,
       success: null == success
           ? _value.success
@@ -96,6 +105,7 @@ abstract class _$$LoginBuildableImplCopyWith<$Res>
   $Res call(
       {bool isSelected,
       bool isLoading,
+      bool telegramLoading,
       bool success,
       String? errorPhone,
       String? errorPassword});
@@ -114,6 +124,7 @@ class __$$LoginBuildableImplCopyWithImpl<$Res>
   $Res call({
     Object? isSelected = null,
     Object? isLoading = null,
+    Object? telegramLoading = null,
     Object? success = null,
     Object? errorPhone = freezed,
     Object? errorPassword = freezed,
@@ -126,6 +137,10 @@ class __$$LoginBuildableImplCopyWithImpl<$Res>
       isLoading: null == isLoading
           ? _value.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+      telegramLoading: null == telegramLoading
+          ? _value.telegramLoading
+          : telegramLoading // ignore: cast_nullable_to_non_nullable
               as bool,
       success: null == success
           ? _value.success
@@ -149,6 +164,7 @@ class _$LoginBuildableImpl implements _LoginBuildable {
   const _$LoginBuildableImpl(
       {this.isSelected = false,
       this.isLoading = false,
+      this.telegramLoading = false,
       this.success = false,
       this.errorPhone = null,
       this.errorPassword = null});
@@ -159,6 +175,11 @@ class _$LoginBuildableImpl implements _LoginBuildable {
   @override
   @JsonKey()
   final bool isLoading;
+
+  /// Opening Telegram's page, or finishing the login it returned.
+  @override
+  @JsonKey()
+  final bool telegramLoading;
   @override
   @JsonKey()
   final bool success;
@@ -171,7 +192,7 @@ class _$LoginBuildableImpl implements _LoginBuildable {
 
   @override
   String toString() {
-    return 'LoginBuildable(isSelected: $isSelected, isLoading: $isLoading, success: $success, errorPhone: $errorPhone, errorPassword: $errorPassword)';
+    return 'LoginBuildable(isSelected: $isSelected, isLoading: $isLoading, telegramLoading: $telegramLoading, success: $success, errorPhone: $errorPhone, errorPassword: $errorPassword)';
   }
 
   @override
@@ -183,6 +204,8 @@ class _$LoginBuildableImpl implements _LoginBuildable {
                 other.isSelected == isSelected) &&
             (identical(other.isLoading, isLoading) ||
                 other.isLoading == isLoading) &&
+            (identical(other.telegramLoading, telegramLoading) ||
+                other.telegramLoading == telegramLoading) &&
             (identical(other.success, success) || other.success == success) &&
             (identical(other.errorPhone, errorPhone) ||
                 other.errorPhone == errorPhone) &&
@@ -191,8 +214,8 @@ class _$LoginBuildableImpl implements _LoginBuildable {
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType, isSelected, isLoading, success, errorPhone, errorPassword);
+  int get hashCode => Object.hash(runtimeType, isSelected, isLoading,
+      telegramLoading, success, errorPhone, errorPassword);
 
   @JsonKey(ignore: true)
   @override
@@ -206,6 +229,7 @@ abstract class _LoginBuildable implements LoginBuildable {
   const factory _LoginBuildable(
       {final bool isSelected,
       final bool isLoading,
+      final bool telegramLoading,
       final bool success,
       final String? errorPhone,
       final String? errorPassword}) = _$LoginBuildableImpl;
@@ -214,6 +238,10 @@ abstract class _LoginBuildable implements LoginBuildable {
   bool get isSelected;
   @override
   bool get isLoading;
+  @override
+
+  /// Opening Telegram's page, or finishing the login it returned.
+  bool get telegramLoading;
   @override
   bool get success;
   @override
@@ -231,6 +259,9 @@ mixin _$LoginListenable {
   LoginEffect get effect => throw _privateConstructorUsedError;
   int? get code => throw _privateConstructorUsedError;
 
+  /// The attempt to show, with [LoginEffect.telegram].
+  TelegramWebLogin? get telegramLogin => throw _privateConstructorUsedError;
+
   @JsonKey(ignore: true)
   $LoginListenableCopyWith<LoginListenable> get copyWith =>
       throw _privateConstructorUsedError;
@@ -242,7 +273,7 @@ abstract class $LoginListenableCopyWith<$Res> {
           LoginListenable value, $Res Function(LoginListenable) then) =
       _$LoginListenableCopyWithImpl<$Res, LoginListenable>;
   @useResult
-  $Res call({LoginEffect effect, int? code});
+  $Res call({LoginEffect effect, int? code, TelegramWebLogin? telegramLogin});
 }
 
 /// @nodoc
@@ -260,6 +291,7 @@ class _$LoginListenableCopyWithImpl<$Res, $Val extends LoginListenable>
   $Res call({
     Object? effect = null,
     Object? code = freezed,
+    Object? telegramLogin = freezed,
   }) {
     return _then(_value.copyWith(
       effect: null == effect
@@ -270,6 +302,10 @@ class _$LoginListenableCopyWithImpl<$Res, $Val extends LoginListenable>
           ? _value.code
           : code // ignore: cast_nullable_to_non_nullable
               as int?,
+      telegramLogin: freezed == telegramLogin
+          ? _value.telegramLogin
+          : telegramLogin // ignore: cast_nullable_to_non_nullable
+              as TelegramWebLogin?,
     ) as $Val);
   }
 }
@@ -282,7 +318,7 @@ abstract class _$$LoginListenableImplCopyWith<$Res>
       __$$LoginListenableImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({LoginEffect effect, int? code});
+  $Res call({LoginEffect effect, int? code, TelegramWebLogin? telegramLogin});
 }
 
 /// @nodoc
@@ -298,6 +334,7 @@ class __$$LoginListenableImplCopyWithImpl<$Res>
   $Res call({
     Object? effect = null,
     Object? code = freezed,
+    Object? telegramLogin = freezed,
   }) {
     return _then(_$LoginListenableImpl(
       effect: null == effect
@@ -308,6 +345,10 @@ class __$$LoginListenableImplCopyWithImpl<$Res>
           ? _value.code
           : code // ignore: cast_nullable_to_non_nullable
               as int?,
+      telegramLogin: freezed == telegramLogin
+          ? _value.telegramLogin
+          : telegramLogin // ignore: cast_nullable_to_non_nullable
+              as TelegramWebLogin?,
     ));
   }
 }
@@ -315,7 +356,8 @@ class __$$LoginListenableImplCopyWithImpl<$Res>
 /// @nodoc
 
 class _$LoginListenableImpl implements _LoginListenable {
-  const _$LoginListenableImpl({required this.effect, this.code = null});
+  const _$LoginListenableImpl(
+      {required this.effect, this.code = null, this.telegramLogin = null});
 
   @override
   final LoginEffect effect;
@@ -323,9 +365,14 @@ class _$LoginListenableImpl implements _LoginListenable {
   @JsonKey()
   final int? code;
 
+  /// The attempt to show, with [LoginEffect.telegram].
+  @override
+  @JsonKey()
+  final TelegramWebLogin? telegramLogin;
+
   @override
   String toString() {
-    return 'LoginListenable(effect: $effect, code: $code)';
+    return 'LoginListenable(effect: $effect, code: $code, telegramLogin: $telegramLogin)';
   }
 
   @override
@@ -334,11 +381,13 @@ class _$LoginListenableImpl implements _LoginListenable {
         (other.runtimeType == runtimeType &&
             other is _$LoginListenableImpl &&
             (identical(other.effect, effect) || other.effect == effect) &&
-            (identical(other.code, code) || other.code == code));
+            (identical(other.code, code) || other.code == code) &&
+            (identical(other.telegramLogin, telegramLogin) ||
+                other.telegramLogin == telegramLogin));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, effect, code);
+  int get hashCode => Object.hash(runtimeType, effect, code, telegramLogin);
 
   @JsonKey(ignore: true)
   @override
@@ -351,12 +400,17 @@ class _$LoginListenableImpl implements _LoginListenable {
 abstract class _LoginListenable implements LoginListenable {
   const factory _LoginListenable(
       {required final LoginEffect effect,
-      final int? code}) = _$LoginListenableImpl;
+      final int? code,
+      final TelegramWebLogin? telegramLogin}) = _$LoginListenableImpl;
 
   @override
   LoginEffect get effect;
   @override
   int? get code;
+  @override
+
+  /// The attempt to show, with [LoginEffect.telegram].
+  TelegramWebLogin? get telegramLogin;
   @override
   @JsonKey(ignore: true)
   _$$LoginListenableImplCopyWith<_$LoginListenableImpl> get copyWith =>

@@ -21,6 +21,9 @@ abstract final class AppColors {
   static const newYearNight = Color(0xFF5B2A9E);
   static const onBrand = Color(0xFFFFFFFF);
 
+  /// Telegram's brand blue — the darker of its two, so white text on it reads.
+  static const telegramBlue = Color(0xFF0088CC);
+
   static const link = Color(0xFF5735FF);
 
   /// The muted indigo of inline text actions ("Добавить фото").

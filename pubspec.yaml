@@ -94,6 +94,8 @@ dependencies:
   carousel_slider: ^5.1.1
   youtube_player_flutter: ^9.1.1
   webview_flutter: ^4.7.0
+  # The PKCE challenge of Telegram's web login.
+  crypto: ^3.0.6
   # Glass "pill" bottom navigation (same component nexus-mobile-app uses).
   dynamic_glass_glmv: ^0.2.4
   # The native UITabBar behind `dynamic_glass_glmv`'s iOS 26 path. Depended on

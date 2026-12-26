@@ -11,6 +11,7 @@ import 'package:lumi_pass/data/storage/storage.dart';
 import 'package:lumi_pass/domain/repo/auth/auth_api.dart';
 import 'package:lumi_pass/domain/repo/auth/auth_repository.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lumi_pass/presentation/auth/telegram/telegram_web_login.dart';
 
 @Injectable(as: AuthRepository)
 class AuthRepositoryImpl extends AuthRepository {
@@ -58,19 +59,17 @@ class AuthRepositoryImpl extends AuthRepository {
   }
 
   @override
-  Future<TelegramLoginInfo> telegramLoginLink() async {
-    final response = await _api.telegramLoginLink();
-    return TelegramLoginInfo.fromJson(
-      response.data['data'] as Map<String, dynamic>,
-    );
+  Future<String> telegramClientId() async {
+    final response = await _api.telegramLoginConfig();
+    return '${response.data['data']['client_id']}';
   }
 
   @override
-  Future<VerifyOtpResult> telegramLogin(String code) async {
-    final response = await _api.telegramLogin(code);
+  Future<VerifyOtpResult> telegramLogin(TelegramWebCode result) async {
+    final response = await _api.telegramLogin(result);
     return _completeSignIn(
       response.data['data'] as Map<String, dynamic>,
-      // The server resolves the phone from the code — the user never typed one.
+      // The user never typed a phone: Telegram told the server.
       fallbackPhone: '',
       method: 'telegram',
     );
