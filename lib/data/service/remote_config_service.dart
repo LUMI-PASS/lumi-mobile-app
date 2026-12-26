@@ -125,8 +125,8 @@ class RemoteConfigService {
 
   // ─── New Year theme ────────────────────────────────────────────────────────
 
-  /// `new_year_enabled` from the console: snow on Home and Profile, the New
-  /// Year countdown card and the New Year app icon. **Ships OFF**: missing,
+  /// `new_year_enabled` from the console: snow on Home and Profile, and
+  /// the New Year app icon. **Ships OFF**: missing,
   /// empty or false hides all of it.
   ///
   /// A notifier rather than a getter so the theme turns on and off live: it is

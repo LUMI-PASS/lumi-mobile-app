@@ -398,10 +398,6 @@ class $AssetsImagesGen {
 
   $AssetsImagesMascotGen get mascot => const $AssetsImagesMascotGen();
 
-  /// File path: assets/images/new_year_tree.webp
-  AssetGenImage get newYearTree =>
-      const AssetGenImage('assets/images/new_year_tree.webp');
-
   /// File path: assets/images/no_internet.png
   AssetGenImage get noInternet =>
       const AssetGenImage('assets/images/no_internet.png');
@@ -440,7 +436,6 @@ class $AssetsImagesGen {
         defaultImage,
         empty,
         imageDiscount,
-        newYearTree,
         noInternet,
         notFound,
         paymentLoading,

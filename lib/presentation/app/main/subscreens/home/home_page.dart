@@ -1,6 +1,5 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:lumi_pass/common/widget/new_year/snowfall_overlay.dart';
-import 'package:lumi_pass/common/widget/new_year/new_year_countdown_card.dart';
 import 'package:lumi_pass/common/styles/app_color_scheme.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
@@ -174,14 +173,6 @@ class HomePage extends BasePage<HomeCubit, HomeBuildable, HomeListenable> {
               // deadline it keeps; without one the banner claims none.
               if (watchNewCoins(context).hasFirstPackGift)
                 SliverToBoxAdapter(child: _buildGiftBanner(context)),
-              // New Year countdown — only while `new_year_enabled` is on. Under
-              // the categories rather than on top: straight above the carousel
-              // it read as a second banner.
-              SliverToBoxAdapter(
-                child: NewYearCountdownCard(
-                  padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 12.h),
-                ),
-              ),
               // What a Lumi Coin pack buys, then the courses row.
               //
               // No fallback: with no coin activities to show — the feature off,

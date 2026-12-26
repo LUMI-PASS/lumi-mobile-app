@@ -17,8 +17,6 @@ abstract final class AppColors {
   /// near-white page. Dark uses [white].
   static const lightSnowFlake = Color(0xFFD9C2EA);
 
-  /// The New Year card's deep winter-night violet, under the brand gradient.
-  static const newYearNight = Color(0xFF5B2A9E);
   static const onBrand = Color(0xFFFFFFFF);
 
   /// Telegram's brand blue — the darker of its two, so white text on it reads.
