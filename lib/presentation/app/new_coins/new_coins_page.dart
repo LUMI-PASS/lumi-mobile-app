@@ -344,7 +344,8 @@ class _NewCoinsPageState extends State<NewCoinsPage> {
   /// What buying [pack] gives, row by row. A figure the server did not send
   /// is a row left out.
   ///
-  /// The first-pack gift is not a row: it has a panel over them, see [_giftOf].
+  /// The first-pack gift is not a row: it is the "+N" beside the coin count,
+  /// see [_giftOf]. Its timer is on Home, not here.
   List<NewCoinFeature> _featuresOf(NewCoinPack pack) {
     final isMain = _catalogue.main.any((p) => p.id == pack.id);
 
@@ -666,8 +667,6 @@ class _NewCoinsPageState extends State<NewCoinsPage> {
             title: 'new_coins_pack_includes'.tr(),
             subtitle: pack.description ?? 'new_coins_hero_subtitle'.tr(),
             features: _featuresOf(pack),
-            giftCoins: _giftOf(pack),
-            giftEndsAt: _catalogue.firstPackBonusEndsAt,
           ),
         ],
       ),

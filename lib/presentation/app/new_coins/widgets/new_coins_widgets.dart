@@ -10,7 +10,6 @@ import 'package:lumi_pass/common/styles/app_gradients.dart';
 import 'package:lumi_pass/common/styles/app_text_styles.dart';
 import 'package:lumi_pass/common/widget/coin_amount.dart';
 import 'package:lumi_pass/common/widget/frosted_card.dart';
-import 'package:lumi_pass/common/widget/gift_countdown_text.dart';
 import 'package:lumi_pass/data/api_model/new_coins/new_coin_models.dart';
 
 /// The balance, and the clock on it.
@@ -591,21 +590,12 @@ class NewCoinPackFeatures extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.features,
-    this.giftCoins = 0,
-    this.giftEndsAt,
   });
 
   final NewCoinTone tone;
   final String title;
   final String subtitle;
   final List<NewCoinFeature> features;
-
-  /// The first-pack gift, on a panel of its own over everything else: it is
-  /// the one thing here that can run out. 0 while it is not on offer.
-  final int giftCoins;
-
-  /// When the gift really stops being given. Null when it has no deadline.
-  final DateTime? giftEndsAt;
 
   @override
   Widget build(BuildContext context) {
@@ -618,10 +608,6 @@ class NewCoinPackFeatures extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (giftCoins > 0) ...[
-            _GiftPanel(coins: giftCoins, endsAt: giftEndsAt),
-            6.kh,
-          ],
           Container(
             padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
             decoration: BoxDecoration(
@@ -702,67 +688,6 @@ class _GiftBadge extends StatelessWidget {
           Text(
             '+${coins.toGrouped()}',
             style: AppText.bold18.copyWith(color: AppColors.ink),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The first-pack gift at the top of the pack's card: what it is, how to get
-/// it, and — only when the server keeps a deadline — the time left.
-class _GiftPanel extends StatelessWidget {
-  const _GiftPanel({required this.coins, required this.endsAt});
-
-  final int coins;
-  final DateTime? endsAt;
-
-  @override
-  Widget build(BuildContext context) {
-    final endsAt = this.endsAt;
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-      decoration: BoxDecoration(
-        color: AppColors.coinGold,
-        borderRadius: BorderRadius.circular(24.r),
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 32.w,
-            child: Icon(
-              Icons.card_giftcard_rounded,
-              size: 28.w,
-              color: AppColors.ink,
-            ),
-          ),
-          12.kw,
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'home_gift_title'.tr(args: [coins.toGrouped()]),
-                  style: AppText.semibold16.copyWith(color: AppColors.ink),
-                ),
-                2.kh,
-                Text(
-                  endsAt == null
-                      ? 'new_coins_feat_bonus_body'.tr()
-                      : 'home_gift_subtitle_timed'.tr(),
-                  style: AppText.regular13
-                      .copyWith(color: AppColors.ink.withValues(alpha: 0.75)),
-                ),
-                if (endsAt != null) ...[
-                  8.kh,
-                  GiftCountdownPill(
-                    endsAt: endsAt,
-                    color: AppColors.ink,
-                    onColor: AppColors.coinGold,
-                  ),
-                ],
-              ],
-            ),
           ),
         ],
       ),
