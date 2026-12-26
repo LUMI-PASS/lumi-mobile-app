@@ -124,6 +124,23 @@ void main() {
       expect(c.firstPackBonus, 0);
     });
 
+    test('a discounted pack carries the regular price to strike through', () {
+      final pack = NewCoinPack.fromJson(
+          {'id': 'x', 'price': 143100, 'old_price': 159000});
+      expect(pack.price, 143100);
+      expect(pack.oldPrice, 159000);
+    });
+
+    test('no old price without a discount, or when it is not above the price',
+        () {
+      num? old(Object? v) =>
+          NewCoinPack.fromJson({'price': 159000, 'old_price': v}).oldPrice;
+      expect(NewCoinPack.fromJson({'price': 159000}).oldPrice, isNull);
+      expect(old(null), isNull);
+      expect(old(159000), isNull);
+      expect(old(100000), isNull);
+    });
+
     test('a pack of an unmodelled kind still parses', () {
       final pack = NewCoinPack.fromJson({'id': 'x', 'kind': 'yearly'});
       expect(pack.kind, NewCoinPackKind.unknown);
@@ -483,6 +500,26 @@ void main() {
   });
 
   group('NewCoinsSummary', () {
+    test('the first-pack gift is advertised only with a pack to buy', () {
+      NewCoinsSummary of(Map<String, dynamic> json) => const NewCoinsSummary()
+          .withCatalogue(NewCoinCatalogue.fromJson(json));
+      final main = [
+        {'id': 'm', 'kind': 'main', 'price': 159000, 'coins': 40},
+      ];
+      final offered = of({'main': main, 'first_pack_bonus': 10});
+      expect(offered.hasFirstPackGift, isTrue);
+      expect(offered.firstPackBonus, 10);
+      // Survives a balance refresh; gone once the server stops offering it.
+      expect(
+        offered.withBalance(NewCoinBalance.empty).hasFirstPackGift,
+        isTrue,
+      );
+      expect(of({'main': main, 'first_pack_bonus': 0}).hasFirstPackGift,
+          isFalse);
+      expect(of({'first_pack_bonus': 10}).hasFirstPackGift, isFalse);
+      expect(offered == of({'main': main}), isFalse);
+    });
+
     test('invisible until a main pack is on sale', () {
       expect(const NewCoinsSummary().isVisible, isFalse);
       final extrasOnly = const NewCoinsSummary().withCatalogue(

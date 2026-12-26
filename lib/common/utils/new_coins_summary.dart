@@ -16,6 +16,7 @@ class NewCoinsSummary {
     this.nearestExpiryCoins = 0,
     this.canBuyExtras = false,
     this.activityRate = 0,
+    this.firstPackBonus = 0,
     this.mainPacks = const [],
     this.activeMainPackId,
     this.activeMainExpiresAt,
@@ -33,6 +34,10 @@ class NewCoinsSummary {
 
   /// So'm per coin when paying for an activity.
   final num activityRate;
+
+  /// Coins this buyer still gets on top of a first main pack. 0 once they have
+  /// had them, or while the gift is off — the server decides which.
+  final int firstPackBonus;
 
   /// The main packs on sale, in shelf order — what [currentPack] is looked
   /// up in, and what gives it its colour.
@@ -61,6 +66,9 @@ class NewCoinsSummary {
   /// sale must not strand a balance that was paid for.
   bool get isVisible => onSale || balance > 0;
 
+  /// There is a gift to advertise, and a pack on sale to get it with.
+  bool get hasFirstPackGift => onSale && firstPackBonus > 0;
+
   NewCoinsSummary withCatalogue(NewCoinCatalogue catalogue) => NewCoinsSummary(
         onSale: catalogue.isOnSale,
         balance: balance,
@@ -69,6 +77,7 @@ class NewCoinsSummary {
         nearestExpiryCoins: nearestExpiryCoins,
         canBuyExtras: catalogue.canBuyExtras,
         activityRate: catalogue.activityRate,
+        firstPackBonus: catalogue.firstPackBonus,
         mainPacks: catalogue.main,
         activeMainPackId: activeMainPackId,
         activeMainExpiresAt: activeMainExpiresAt,
@@ -82,6 +91,7 @@ class NewCoinsSummary {
         nearestExpiryCoins: held.nearestExpiryCoins,
         canBuyExtras: canBuyExtras,
         activityRate: activityRate,
+        firstPackBonus: firstPackBonus,
         mainPacks: mainPacks,
         activeMainPackId: held.activeMainPackId,
         activeMainExpiresAt: held.activeMainExpiresAt,
@@ -105,6 +115,7 @@ class NewCoinsSummary {
       other.nearestExpiryCoins == nearestExpiryCoins &&
       other.canBuyExtras == canBuyExtras &&
       other.activityRate == activityRate &&
+      other.firstPackBonus == firstPackBonus &&
       other.activeMainPackId == activeMainPackId &&
       other.activeMainExpiresAt == activeMainExpiresAt &&
       _packsKey(other.mainPacks) == _packsKey(mainPacks);
@@ -122,6 +133,7 @@ class NewCoinsSummary {
         nearestExpiryCoins,
         canBuyExtras,
         activityRate,
+        firstPackBonus,
         activeMainPackId,
         activeMainExpiresAt,
         _packsKey(mainPacks),

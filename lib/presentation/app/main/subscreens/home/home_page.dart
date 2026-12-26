@@ -168,6 +168,23 @@ class HomePage extends BasePage<HomeCubit, HomeBuildable, HomeListenable> {
               ),
               if (_categories(state).isNotEmpty)
                 SliverToBoxAdapter(child: _buildCategories(context, state)),
+              // The first-pack gift, high on the page for whoever can still
+              // get it. No deadline on it: the gift has none, and the banner
+              // must not claim one.
+              if (watchNewCoins(context).hasFirstPackGift)
+                SliverToBoxAdapter(
+                  child: HomeTicketBanner(
+                    padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 12.h),
+                    color: AppColors.coinGold,
+                    // White cannot be read on gold.
+                    onColor: AppColors.ink,
+                    title: 'home_gift_title'.tr(
+                        args: ['${watchNewCoins(context).firstPackBonus}']),
+                    subtitle: 'home_gift_subtitle'.tr(),
+                    art: Assets.images.banner.bannerCoins,
+                    onTap: () => context.router.push(NewCoinsRoute()),
+                  ),
+                ),
               // New Year countdown — only while `new_year_enabled` is on. Under
               // the categories rather than on top: straight above the carousel
               // it read as a second banner.
@@ -664,7 +681,7 @@ class HomePage extends BasePage<HomeCubit, HomeBuildable, HomeListenable> {
   /// an empty panel or a banner that opens a dead end.
   List<HomeInsert> _inserts(BuildContext context, HomeBuildable state) {
     final signedIn = context.read<HomeCubit>().isSignedIn;
-    final coinsLive = watchNewCoins(context).isVisible;
+    final coins = watchNewCoins(context);
     final fixed = [
       for (final insert in HomeInsert.values)
         if (switch (insert) {
@@ -676,7 +693,9 @@ class HomePage extends BasePage<HomeCubit, HomeBuildable, HomeListenable> {
           HomeInsert.inviteBanner => signedIn,
           HomeInsert.categoryTiles => _categories(state).length >= 4,
           HomeInsert.trialBand => _trials(state).length >= _bandMinimum,
-          HomeInsert.coinBanner => coinsLive,
+          // The gift banner at the top is the same ticket to the same
+          // screen, so one stands in for the other.
+          HomeInsert.coinBanner => coins.isVisible && !coins.hasFirstPackGift,
           HomeInsert.centres => state.centres.length >= _bandMinimum,
           // Real sales are rare and each is worth showing, so this band does
           // not wait for three of them the way the trial band does.
