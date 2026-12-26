@@ -21,9 +21,9 @@ import 'package:lumi_pass/common/widget/cashback_badge.dart';
 import 'package:lumi_pass/common/widget/coin_amount.dart';
 import 'package:lumi_pass/common/widget/new_coin_price.dart';
 import 'package:lumi_pass/data/api_model/new_coins/new_coin_models.dart';
+import 'package:lumi_pass/common/widget/detail/contact_card.dart';
 import 'package:lumi_pass/common/widget/detail/detail_card.dart';
 import 'package:lumi_pass/common/widget/detail/socials_card.dart';
-import 'package:lumi_pass/common/widget/detail/support_card.dart';
 import 'package:lumi_pass/common/widget/distance_label.dart';
 import 'package:lumi_pass/common/widget/expandable_description.dart';
 import 'package:lumi_pass/common/utils/promo_pass_coverage.dart';
@@ -56,7 +56,6 @@ import 'package:lumi_pass/domain/repo/orders/orders_api.dart';
 import 'package:lumi_pass/domain/repo/wallet/wallet_repository.dart';
 import 'package:lumi_pass/presentation/app/main/subscreens/home/widgets/home_icons.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:shimmer/shimmer.dart';
 
 @RoutePage()
@@ -97,9 +96,9 @@ class _ClassDetailPageState extends State<ClassDetailPage> {
   final PageController _pageController = PageController();
   final ScrollController _scrollController = ScrollController();
 
-  /// Anchors the venue card so a fresh buyer can be scrolled straight to the
-  /// centre's phone numbers — see [_scrollToVenueCard].
-  final GlobalKey _venueCardKey = GlobalKey();
+  /// Anchors the contact card so a fresh buyer can be scrolled straight to the
+  /// centre's phone numbers — see [_scrollToContactCard].
+  final GlobalKey _contactCardKey = GlobalKey();
 
   /// Kept out of page state because the carousel advances every five seconds,
   /// and rebuilding the whole detail page for one dot is wasteful.
@@ -262,7 +261,7 @@ class _ClassDetailPageState extends State<ClassDetailPage> {
   /// it lands — and empty for a real partner, always.
   CentreSocials get _socials => _full?.socials ?? CentreSocials.empty;
 
-  /// A courses-plan centre's accounts on its course — see
+  /// A partner centre's accounts, for its contact card — see
   /// [ClassFullModel.contactSocials]. Never on a catalogue row, which has
   /// [_socials] instead.
   CentreSocials get _contactSocials => _isCatalog
@@ -384,18 +383,6 @@ class _ClassDetailPageState extends State<ClassDetailPage> {
     } catch (_) {
       // Keep whatever was already shown.
     }
-  }
-
-  /// Dials a number. `tel:` wants it unpunctuated — the console stores it the
-  /// way a human reads it, so the digits are pulled back out here.
-  ///
-  /// Silent on failure by design: a device with no dialler (a tablet) is not
-  /// an error worth a snackbar over a row that simply does nothing.
-  Future<void> _callVenue(String phone) async {
-    final digits = phone.replaceAll(RegExp(r'[^0-9+]'), '');
-    if (digits.isEmpty) return;
-    _reportTap(ListingAction.callClick);
-    await launchUrl(Uri.parse('tel:$digits'));
   }
 
   /// The "Lumi Start" packet covering THIS activity, or null.
@@ -565,10 +552,10 @@ class _ClassDetailPageState extends State<ClassDetailPage> {
     } catch (_) {
       // Non-fatal — the numbers stay hidden until the page is reopened.
     }
-    if (mounted && _venuePhones.isNotEmpty) _scrollToVenueCard();
+    if (mounted && _venuePhones.isNotEmpty) _scrollToContactCard();
   }
 
-  /// Bring the venue card into view after a purchase, so the numbers the order
+  /// Bring the contact card into view after a purchase, so the numbers the order
   /// just unlocked are the first thing seen on returning from the success
   /// screen — rather than something to be hunted for further down the page.
   ///
@@ -581,10 +568,10 @@ class _ClassDetailPageState extends State<ClassDetailPage> {
   /// built yet; `ensureVisible` needs a laid-out context and there is no
   /// reliable offset to fall back to. Doing nothing simply leaves the parent
   /// to scroll down themselves, which is where they were anyway.
-  void _scrollToVenueCard() {
+  void _scrollToContactCard() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final target = _venueCardKey.currentContext;
+      final target = _contactCardKey.currentContext;
       if (target == null) return;
       Scrollable.ensureVisible(
         target,
@@ -1039,19 +1026,6 @@ class _ClassDetailPageState extends State<ClassDetailPage> {
             onOpen: (link) =>
                 _reportTap(ListingAction.socialClick, network: link.network),
           ),
-        )
-      // A courses-plan centre's own accounts, on its course. No hint: unlike a
-      // catalogue venue, this centre is a real partner, and nothing here needs
-      // explaining.
-      else if (_contactSocials.openable.isNotEmpty)
-        _detailSection(
-          'class-detail-contact-socials',
-          CentreSocialsCard(
-            c: c,
-            socials: _contactSocials,
-            onOpen: (link) =>
-                _reportTap(ListingAction.socialClick, network: link.network),
-          ),
         ),
       // The "Guruhlar" card is gone: a course is no longer presented as the
       // groups it is split into. It used to carry four things at once — the
@@ -1083,13 +1057,12 @@ class _ClassDetailPageState extends State<ClassDetailPage> {
           'class-detail-description',
           _descriptionCard(c, title, description),
         ),
-      // The card carries the map, and — after a purchase — the centre's own
-      // arrival clip and phone numbers. A venue with no usable coordinates
-      // still gets the card once it has those to show.
-      if (_venue != null || _hasVenueVideo || _venuePhones.isNotEmpty)
+      // The card carries the map and the centre's own arrival clip. A venue
+      // with no usable coordinates still gets the card once it has the clip.
+      if (_venue != null || _hasVenueVideo)
         _detailSection(
           'class-detail-location',
-          KeyedSubtree(key: _venueCardKey, child: _locationCard(c, branchTitle)),
+          _locationCard(c, branchTitle),
         ),
       // The home of everything about ratings: the score, the stars a buyer
       // taps to give theirs, and what others wrote. Shown as soon as there is
@@ -1126,13 +1099,23 @@ class _ClassDetailPageState extends State<ClassDetailPage> {
           'class-detail-languages',
           _languageCard(c, languages),
         ),
-      // Lumi's own support, last. Not on a catalogue listing: nothing there is
-      // sold through Lumi, so a call to us about it has no answer — the
-      // centre's own accounts above are the way to reach it.
-      if (!_isCatalog && SupportContactCard.isAvailable)
+      // How to reach the centre, last — its own numbers and accounts, where
+      // Lumi support used to be. A catalogue listing's accounts are above
+      // instead, standing in for the Book button.
+      if (CentreContactCard.hasAny(_venuePhones, _contactSocials))
         _detailSection(
-          'class-detail-support',
-          SupportContactCard(c: c),
+          'class-detail-contact',
+          KeyedSubtree(
+            key: _contactCardKey,
+            child: CentreContactCard(
+              c: c,
+              phones: _venuePhones,
+              socials: _contactSocials,
+              onCall: () => _reportTap(ListingAction.callClick),
+              onOpen: (link) =>
+                  _reportTap(ListingAction.socialClick, network: link.network),
+            ),
+          ),
         ),
     ];
 
@@ -1701,7 +1684,6 @@ class _ClassDetailPageState extends State<ClassDetailPage> {
     final address = _venueAddress;
     final venue = _venue;
     final hasVideo = _hasVenueVideo;
-    final phones = _venuePhones;
 
     return DetailCard(
       c: c,
@@ -1763,28 +1745,6 @@ class _ClassDetailPageState extends State<ClassDetailPage> {
               address.trim(),
               style: AppText.regular13.copyWith(color: c.textSecondary),
             ),
-          ],
-          // The centre's own lines, under the address they belong to — on a
-          // course for everyone, on an activity once this parent has bought;
-          // see [_venuePhones].
-          if (phones.isNotEmpty) ...[
-            14.verticalSpace,
-            Text(
-              'detail_venue_contact'.tr(),
-              style: AppText.medium13.copyWith(color: c.textSecondary),
-            ),
-            8.verticalSpace,
-            ...List.generate(phones.length, (i) {
-              return Padding(
-                padding:
-                    EdgeInsets.only(bottom: i == phones.length - 1 ? 0 : 8.h),
-                child: _VenuePhoneRow(
-                  c: c,
-                  phone: phones[i],
-                  onTap: () => _callVenue(phones[i]),
-                ),
-              );
-            }),
           ],
         ],
       ),
@@ -2126,56 +2086,6 @@ class _PriceRow extends StatelessWidget {
 }
 
 /// One line of an important-notes / what-to-bring list.
-/// One of the centre's own phone numbers, as a tappable row.
-///
-/// The number is drawn exactly as the console stored it, punctuation included:
-/// that is the form a parent recognises and can read back aloud. Only the
-/// `tel:` handoff strips it.
-class _VenuePhoneRow extends StatelessWidget {
-  const _VenuePhoneRow({
-    required this.c,
-    required this.phone,
-    required this.onTap,
-  });
-
-  final AppColorScheme c;
-  final String phone;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-        decoration: BoxDecoration(
-          color: c.control,
-          borderRadius: BorderRadius.circular(12.r),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.call_rounded, size: 18.w, color: AppColors.brandPurple),
-            10.horizontalSpace,
-            Expanded(
-              child: Text(
-                phone,
-                style: AppText.medium14.copyWith(color: c.textPrimary),
-              ),
-            ),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 20.w,
-              color: c.textSecondary,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _BulletRow extends StatelessWidget {
   const _BulletRow({required this.c, required this.text});
   final AppColorScheme c;

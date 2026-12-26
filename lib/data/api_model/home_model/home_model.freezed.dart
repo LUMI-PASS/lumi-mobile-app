@@ -4562,6 +4562,13 @@ mixin _$HomBranch {
   /// through to the owning brand, so the feed's cards carry nothing here.
   /// That is why the branch page refreshes itself on open.
   CentreSocials? get socials => throw _privateConstructorUsedError;
+
+  /// A real PARTNER's accounts, and its own phone numbers for this venue —
+  /// what the branch page shows as the centre's contacts. Answered by
+  /// `branches/:id/mobile` only, like [socials]; a field apart from it
+  /// because [socials] means "catalogue venue, nothing to book here".
+  CentreSocials? get contactSocials => throw _privateConstructorUsedError;
+  List<String>? get supportPhones => throw _privateConstructorUsedError;
   String? get createdAt => throw _privateConstructorUsedError;
   String? get updatedAt => throw _privateConstructorUsedError;
   String? get deletedAt => throw _privateConstructorUsedError;
@@ -4595,6 +4602,8 @@ abstract class $HomBranchCopyWith<$Res> {
       String? videoUrl,
       bool? isCatalog,
       CentreSocials? socials,
+      CentreSocials? contactSocials,
+      List<String>? supportPhones,
       String? createdAt,
       String? updatedAt,
       String? deletedAt});
@@ -4630,6 +4639,8 @@ class _$HomBranchCopyWithImpl<$Res, $Val extends HomBranch>
     Object? videoUrl = freezed,
     Object? isCatalog = freezed,
     Object? socials = freezed,
+    Object? contactSocials = freezed,
+    Object? supportPhones = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
     Object? deletedAt = freezed,
@@ -4703,6 +4714,14 @@ class _$HomBranchCopyWithImpl<$Res, $Val extends HomBranch>
           ? _value.socials
           : socials // ignore: cast_nullable_to_non_nullable
               as CentreSocials?,
+      contactSocials: freezed == contactSocials
+          ? _value.contactSocials
+          : contactSocials // ignore: cast_nullable_to_non_nullable
+              as CentreSocials?,
+      supportPhones: freezed == supportPhones
+          ? _value.supportPhones
+          : supportPhones // ignore: cast_nullable_to_non_nullable
+              as List<String>?,
       createdAt: freezed == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -4745,6 +4764,8 @@ abstract class _$$HomBranchImplCopyWith<$Res>
       String? videoUrl,
       bool? isCatalog,
       CentreSocials? socials,
+      CentreSocials? contactSocials,
+      List<String>? supportPhones,
       String? createdAt,
       String? updatedAt,
       String? deletedAt});
@@ -4778,6 +4799,8 @@ class __$$HomBranchImplCopyWithImpl<$Res>
     Object? videoUrl = freezed,
     Object? isCatalog = freezed,
     Object? socials = freezed,
+    Object? contactSocials = freezed,
+    Object? supportPhones = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
     Object? deletedAt = freezed,
@@ -4851,6 +4874,14 @@ class __$$HomBranchImplCopyWithImpl<$Res>
           ? _value.socials
           : socials // ignore: cast_nullable_to_non_nullable
               as CentreSocials?,
+      contactSocials: freezed == contactSocials
+          ? _value.contactSocials
+          : contactSocials // ignore: cast_nullable_to_non_nullable
+              as CentreSocials?,
+      supportPhones: freezed == supportPhones
+          ? _value._supportPhones
+          : supportPhones // ignore: cast_nullable_to_non_nullable
+              as List<String>?,
       createdAt: freezed == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -4889,10 +4920,13 @@ class _$HomBranchImpl implements _HomBranch {
       this.videoUrl,
       this.isCatalog,
       this.socials,
+      this.contactSocials,
+      final List<String>? supportPhones,
       this.createdAt,
       this.updatedAt,
       this.deletedAt})
-      : _images = images;
+      : _images = images,
+        _supportPhones = supportPhones;
 
   factory _$HomBranchImpl.fromJson(Map<String, dynamic> json) =>
       _$$HomBranchImplFromJson(json);
@@ -4949,6 +4983,23 @@ class _$HomBranchImpl implements _HomBranch {
   /// That is why the branch page refreshes itself on open.
   @override
   final CentreSocials? socials;
+
+  /// A real PARTNER's accounts, and its own phone numbers for this venue —
+  /// what the branch page shows as the centre's contacts. Answered by
+  /// `branches/:id/mobile` only, like [socials]; a field apart from it
+  /// because [socials] means "catalogue venue, nothing to book here".
+  @override
+  final CentreSocials? contactSocials;
+  final List<String>? _supportPhones;
+  @override
+  List<String>? get supportPhones {
+    final value = _supportPhones;
+    if (value == null) return null;
+    if (_supportPhones is EqualUnmodifiableListView) return _supportPhones;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
+
   @override
   final String? createdAt;
   @override
@@ -4958,7 +5009,7 @@ class _$HomBranchImpl implements _HomBranch {
 
   @override
   String toString() {
-    return 'HomBranch(id: $id, title: $title, address: $address, landmark: $landmark, longitude: $longitude, latitude: $latitude, partnerId: $partnerId, managerId: $managerId, description: $description, distance: $distance, isActive: $isActive, hasPhoto: $hasPhoto, image: $image, images: $images, videoUrl: $videoUrl, isCatalog: $isCatalog, socials: $socials, createdAt: $createdAt, updatedAt: $updatedAt, deletedAt: $deletedAt)';
+    return 'HomBranch(id: $id, title: $title, address: $address, landmark: $landmark, longitude: $longitude, latitude: $latitude, partnerId: $partnerId, managerId: $managerId, description: $description, distance: $distance, isActive: $isActive, hasPhoto: $hasPhoto, image: $image, images: $images, videoUrl: $videoUrl, isCatalog: $isCatalog, socials: $socials, contactSocials: $contactSocials, supportPhones: $supportPhones, createdAt: $createdAt, updatedAt: $updatedAt, deletedAt: $deletedAt)';
   }
 
   @override
@@ -4994,6 +5045,10 @@ class _$HomBranchImpl implements _HomBranch {
             (identical(other.isCatalog, isCatalog) ||
                 other.isCatalog == isCatalog) &&
             (identical(other.socials, socials) || other.socials == socials) &&
+            (identical(other.contactSocials, contactSocials) ||
+                other.contactSocials == contactSocials) &&
+            const DeepCollectionEquality()
+                .equals(other._supportPhones, _supportPhones) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -5023,6 +5078,8 @@ class _$HomBranchImpl implements _HomBranch {
         videoUrl,
         isCatalog,
         socials,
+        contactSocials,
+        const DeepCollectionEquality().hash(_supportPhones),
         createdAt,
         updatedAt,
         deletedAt
@@ -5061,6 +5118,8 @@ abstract class _HomBranch implements HomBranch {
       final String? videoUrl,
       final bool? isCatalog,
       final CentreSocials? socials,
+      final CentreSocials? contactSocials,
+      final List<String>? supportPhones,
       final String? createdAt,
       final String? updatedAt,
       final String? deletedAt}) = _$HomBranchImpl;
@@ -5113,6 +5172,15 @@ abstract class _HomBranch implements HomBranch {
   /// through to the owning brand, so the feed's cards carry nothing here.
   /// That is why the branch page refreshes itself on open.
   CentreSocials? get socials;
+  @override
+
+  /// A real PARTNER's accounts, and its own phone numbers for this venue —
+  /// what the branch page shows as the centre's contacts. Answered by
+  /// `branches/:id/mobile` only, like [socials]; a field apart from it
+  /// because [socials] means "catalogue venue, nothing to book here".
+  CentreSocials? get contactSocials;
+  @override
+  List<String>? get supportPhones;
   @override
   String? get createdAt;
   @override

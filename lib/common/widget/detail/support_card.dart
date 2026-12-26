@@ -11,9 +11,10 @@ import 'package:lumi_pass/data/service/remote_config_service.dart';
 import 'package:lumi_pass/presentation/app/main/subscreens/home/widgets/home_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Lumi's own support — Telegram and phone — as a detail card, shared by the
-/// activity, branch and booking pages so a parent with a problem finds us
-/// without going back to the profile tab.
+/// Lumi's own support — Telegram and phone — as a detail card on the booking
+/// page, so a parent with a problem finds us without going back to the profile
+/// tab. The activity and branch pages show the centre's own contacts instead —
+/// see `CentreContactCard`.
 ///
 /// The same two contacts as the profile's support sheet, read from Remote
 /// Config (`support_telegram`, `support_phone`): either row is dropped when

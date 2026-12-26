@@ -15,13 +15,12 @@ import 'package:url_launcher/url_launcher.dart';
 /// card, shared by the activity and the branch page so a catalogue centre
 /// reads the same on both.
 ///
-/// Two kinds of centre have any. A CATALOGUE centre: a venue Lumi listed from
-/// a public directory, with no contract behind it, nothing on it to book and
-/// so no Book button on its pages (see `is_catalog`). These rows are what a
-/// parent is given instead, which is why the card can carry [hint] — a page
-/// with no call to action and no word about why is just a dead end. And a
-/// centre on Lumi's `courses` plan, on its courses (`contact_socials`): it pays
-/// to be found, so reaching it is the point, and no hint is shown.
+/// For a CATALOGUE centre: a venue Lumi listed from a public directory, with
+/// no contract behind it, nothing on it to book and so no Book button on its
+/// pages (see `is_catalog`). These rows are what a parent is given instead,
+/// which is why the card can carry [hint] — a page with no call to action and
+/// no word about why is just a dead end. A real partner's accounts are drawn
+/// by `CentreContactCard`, together with its phone numbers.
 class CentreSocialsCard extends StatelessWidget {
   const CentreSocialsCard({
     super.key,
@@ -71,7 +70,7 @@ class CentreSocialsCard extends StatelessWidget {
           ...List.generate(links.length, (i) {
             return Padding(
               padding: EdgeInsets.only(bottom: i == links.length - 1 ? 0 : 8.h),
-              child: _SocialRow(c: c, link: links[i], onOpen: onOpen),
+              child: SocialLinkRow(c: c, link: links[i], onOpen: onOpen),
             );
           }),
         ],
@@ -81,8 +80,13 @@ class CentreSocialsCard extends StatelessWidget {
 }
 
 /// One tappable account row — the same pill the venue's phone numbers use.
-class _SocialRow extends StatelessWidget {
-  const _SocialRow({required this.c, required this.link, this.onOpen});
+class SocialLinkRow extends StatelessWidget {
+  const SocialLinkRow({
+    super.key,
+    required this.c,
+    required this.link,
+    this.onOpen,
+  });
 
   final AppColorScheme c;
   final SocialLink link;

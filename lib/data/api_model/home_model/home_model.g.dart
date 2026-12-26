@@ -416,6 +416,13 @@ _$HomBranchImpl _$$HomBranchImplFromJson(Map<String, dynamic> json) =>
       socials: json['socials'] == null
           ? null
           : CentreSocials.fromJson(json['socials'] as Map<String, dynamic>),
+      contactSocials: json['contact_socials'] == null
+          ? null
+          : CentreSocials.fromJson(
+              json['contact_socials'] as Map<String, dynamic>),
+      supportPhones: (json['support_phones'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
       createdAt: json['created_at'] as String?,
       updatedAt: json['updated_at'] as String?,
       deletedAt: json['deleted_at'] as String?,
@@ -440,6 +447,8 @@ Map<String, dynamic> _$$HomBranchImplToJson(_$HomBranchImpl instance) =>
       'video_url': instance.videoUrl,
       'is_catalog': instance.isCatalog,
       'socials': instance.socials,
+      'contact_socials': instance.contactSocials,
+      'support_phones': instance.supportPhones,
       'created_at': instance.createdAt,
       'updated_at': instance.updatedAt,
       'deleted_at': instance.deletedAt,

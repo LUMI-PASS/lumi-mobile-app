@@ -453,6 +453,13 @@ class HomBranch with _$HomBranch {
     /// through to the owning brand, so the feed's cards carry nothing here.
     /// That is why the branch page refreshes itself on open.
     CentreSocials? socials,
+
+    /// A real PARTNER's accounts, and its own phone numbers for this venue —
+    /// what the branch page shows as the centre's contacts. Answered by
+    /// `branches/:id/mobile` only, like [socials]; a field apart from it
+    /// because [socials] means "catalogue venue, nothing to book here".
+    CentreSocials? contactSocials,
+    List<String>? supportPhones,
     String? createdAt,
     String? updatedAt,
     String? deletedAt,

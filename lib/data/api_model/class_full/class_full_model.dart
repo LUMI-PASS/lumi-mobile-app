@@ -50,9 +50,8 @@ class ClassFullModel {
   /// here, because a bookable centre is booked in the app.
   final CentreSocials socials;
 
-  /// A COURSE's centre's accounts, sent only when the centre is on Lumi's
-  /// `courses` plan (`contact_socials`): it pays to be found rather than to be
-  /// sold through, so a parent reaching it is the point. Empty otherwise.
+  /// A real partner's accounts (`contact_socials`), on every course and
+  /// activity whatever its plan. Empty on a catalogue row.
   ///
   /// A field of its own because [socials] means "catalogue venue, nothing to
   /// book here" to every released build, and this centre is neither.
@@ -683,8 +682,7 @@ class BranchSummary {
   /// The centre's OWN phone numbers, as typed in the console (punctuation and
   /// all — the clients strip it for `tel:`).
   ///
-  /// Shown on branch detail, and under the map on activity detail once this
-  /// viewer has bought — see [ClassFullModel.viewerPurchased].
+  /// Shown in the centre's contact card, to everyone.
   final List<String> supportPhones;
 
   /// True when the VENUE is a catalogue listing — see

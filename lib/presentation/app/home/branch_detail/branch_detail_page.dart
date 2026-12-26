@@ -14,9 +14,9 @@ import 'package:lumi_pass/common/styles/app_gradients.dart';
 import 'package:lumi_pass/common/styles/app_shadows.dart';
 import 'package:lumi_pass/common/styles/app_text_styles.dart';
 import 'package:lumi_pass/common/utils/user_location.dart';
+import 'package:lumi_pass/common/widget/detail/contact_card.dart';
 import 'package:lumi_pass/common/widget/detail/detail_card.dart';
 import 'package:lumi_pass/common/widget/detail/socials_card.dart';
-import 'package:lumi_pass/common/widget/detail/support_card.dart';
 import 'package:lumi_pass/common/widget/expandable_description.dart';
 import 'package:lumi_pass/common/widget/frosted_card.dart';
 import 'package:lumi_pass/common/widget/location_preview_map.dart';
@@ -102,8 +102,14 @@ class _BranchDetailPageState extends State<BranchDetailPage> {
   /// where nothing is bookable), and only the branch endpoint answers them:
   /// they live on the owning brand, so the feed's cards do not pay for the
   /// join. A centre reached by deep link therefore arrives with them already,
-  /// and one tapped on the feed fills them in — see [_loadSocials].
+  /// and one tapped on the feed fills them in — see [_loadContacts].
   late CentreSocials _socials = widget.branch.socials ?? CentreSocials.empty;
+
+  /// A real partner's accounts and phone numbers — the contact card. Filled in
+  /// the same way as [_socials].
+  late CentreSocials _contactSocials =
+      widget.branch.contactSocials ?? CentreSocials.empty;
+  late List<String> _phones = widget.branch.supportPhones ?? const <String>[];
 
   List<HomClass> _classes = [];
   bool _isLoadingClasses = true;
@@ -121,7 +127,7 @@ class _BranchDetailPageState extends State<BranchDetailPage> {
   void initState() {
     super.initState();
     _loadClasses();
-    _loadSocials();
+    _loadContacts();
     _startAutoSlide();
     _scrollController.addListener(_onScroll);
     // This centre's offerings include courses, and a course card is priced per
@@ -227,19 +233,24 @@ class _BranchDetailPageState extends State<BranchDetailPage> {
     if (mounted) _loadClasses();
   }
 
-  /// Fills in [_socials] for a catalogue centre that arrived without them.
-  ///
-  /// Nothing to do for a real partner — whose accounts the app deliberately
-  /// does not publish, so the endpoint sends none — nor for a centre that
-  /// already has them, so the page costs no extra request in either case.
-  Future<void> _loadSocials() async {
+  /// Fills in the centre's contacts — [_socials] for a catalogue centre,
+  /// [_contactSocials] and [_phones] for a partner — when it arrived without
+  /// them, as a card tapped on the feed does. One reached by deep link has them
+  /// already and costs no extra request.
+  Future<void> _loadContacts() async {
     final id = widget.branch.id;
     if (id == null || id.isEmpty) return;
-    if (widget.branch.isCatalog != true || _socials.isNotEmpty) return;
+    if (_socials.isNotEmpty ||
+        CentreContactCard.hasAny(_phones, _contactSocials)) {
+      return;
+    }
     final branch = await getIt<HomeRepository>().getBranch(id);
-    final socials = branch?.socials;
-    if (!mounted || socials == null || socials.isEmpty) return;
-    setState(() => _socials = socials);
+    if (!mounted || branch == null) return;
+    setState(() {
+      _socials = branch.socials ?? CentreSocials.empty;
+      _contactSocials = branch.contactSocials ?? CentreSocials.empty;
+      _phones = branch.supportPhones ?? const <String>[];
+    });
   }
 
   Future<void> _loadClasses({int page = 1, bool append = false}) async {
@@ -358,12 +369,16 @@ class _BranchDetailPageState extends State<BranchDetailPage> {
                           hint: 'detail_socials_hint'.tr(),
                         ),
                       ],
-                      // Lumi's own support — except on a catalogue centre,
-                      // which Lumi does not sell and so cannot help with.
-                      if (widget.branch.isCatalog != true &&
-                          SupportContactCard.isAvailable) ...[
+                      // How to reach a partner: its own numbers and accounts,
+                      // where Lumi support used to be.
+                      if (CentreContactCard.hasAny(
+                          _phones, _contactSocials)) ...[
                         6.verticalSpace,
-                        SupportContactCard(c: c),
+                        CentreContactCard(
+                          c: c,
+                          phones: _phones,
+                          socials: _contactSocials,
+                        ),
                       ],
                       20.verticalSpace,
                     ],
