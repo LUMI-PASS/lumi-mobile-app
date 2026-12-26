@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumi_pass/common/styles/app_color_scheme.dart';
+import 'package:lumi_pass/common/widget/coin_amount.dart';
 import 'package:lumi_pass/data/api_model/new_coins/new_coin_models.dart';
 import 'package:lumi_pass/presentation/app/new_coins/widgets/new_coins_widgets.dart';
 
@@ -40,6 +41,11 @@ void main() {
         );
     await pump(tester, header(10));
     expect(find.text('+10'), findsOneWidget);
+    // The count keeps the middle of the screen; the mark hangs off it.
+    expect(
+      tester.getCenter(find.byType(CoinAmount)).dx,
+      moreOrLessEquals(160, epsilon: 1),
+    );
     await pump(tester, header(0));
     expect(find.text('+10'), findsNothing);
   });

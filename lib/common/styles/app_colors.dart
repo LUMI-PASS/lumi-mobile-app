@@ -66,6 +66,9 @@ abstract final class AppColors {
   static const coinGoldLight = Color(0xFFFFE680);
   static const coinGold = Color(0xFFFFCB1F);
   static const coinGoldDeep = Color(0xFFE59A00);
+
+  /// Coin gold as TEXT on a light ground, where [coinGold] cannot be read.
+  static const coinGoldInk = Color(0xFF9A5B00);
   static const coinMintLight = Color(0xFF9AF0CF);
   static const coinMint = Color(0xFF3ED6A4);
   static const coinMintDeep = Color(0xFF12946B);

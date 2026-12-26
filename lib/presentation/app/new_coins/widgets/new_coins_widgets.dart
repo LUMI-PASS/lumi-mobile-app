@@ -490,7 +490,11 @@ class NewCoinPackHeader extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: Row(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // As wide as the mark on the other side, so the count itself
+              // stays in the middle of the screen.
+              if (giftCoins > 0) _GiftMark.width.kw,
               CoinAmount(
                 amount: pack.coins,
                 style: AppText.phone32.copyWith(
@@ -500,7 +504,7 @@ class NewCoinPackHeader extends StatelessWidget {
                 ),
                 color: context.colors.textPrimary,
               ),
-              if (giftCoins > 0) ...[10.kw, _GiftBadge(coins: giftCoins)],
+              if (giftCoins > 0) _GiftMark(coins: giftCoins),
             ],
           ),
         ),
@@ -666,30 +670,34 @@ class NewCoinPackFeatures extends StatelessWidget {
   }
 }
 
-/// "+10" with a gift, on the gold the Home banner wears.
-class _GiftBadge extends StatelessWidget {
-  const _GiftBadge({required this.coins});
+/// The first-pack gift: a bare "+10" in gold, raised at the coin's shoulder.
+/// No pill and no icon — the count beside it is the headline.
+class _GiftMark extends StatelessWidget {
+  const _GiftMark({required this.coins});
+
+  static const width = 46;
 
   final int coins;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
-      decoration: BoxDecoration(
-        color: AppColors.coinGold,
-        borderRadius: BorderRadius.circular(40.r),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.card_giftcard_rounded, size: 18.w, color: AppColors.ink),
-          4.kw,
-          Text(
-            '+${coins.toGrouped()}',
-            style: AppText.bold18.copyWith(color: AppColors.ink),
+      width: width.w,
+      padding: EdgeInsets.only(left: 4.w),
+      alignment: Alignment.topLeft,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          '+${coins.toGrouped()}',
+          style: AppText.bold18.copyWith(
+            fontSize: 20.sp,
+            height: 1.1,
+            // The logo's gold cannot be read on the light theme's pale wash.
+            color: context.colors.isDark
+                ? AppColors.coinGold
+                : AppColors.coinGoldInk,
           ),
-        ],
+        ),
       ),
     );
   }
