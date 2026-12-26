@@ -1033,6 +1033,10 @@ class $AssetsImagesMascotGen {
   AssetGenImage get mascotSearch =>
       const AssetGenImage('assets/images/mascot/mascot_search.webp');
 
+  /// File path: assets/images/mascot/mascot_telegram.webp
+  AssetGenImage get mascotTelegram =>
+      const AssetGenImage('assets/images/mascot/mascot_telegram.webp');
+
   /// File path: assets/images/mascot/mascot_wave.webp
   AssetGenImage get mascotWave =>
       const AssetGenImage('assets/images/mascot/mascot_wave.webp');
@@ -1049,6 +1053,7 @@ class $AssetsImagesMascotGen {
         mascotPartners,
         mascotQrCheckin,
         mascotSearch,
+        mascotTelegram,
         mascotWave
       ];
 }

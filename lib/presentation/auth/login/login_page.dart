@@ -64,7 +64,7 @@ class LoginPage extends BasePage<LoginCubit, LoginBuildable, LoginListenable> {
                 physics: const ClampingScrollPhysics(),
                 child: Column(
                   children: [
-                    Assets.images.mascot.mascotHelloClean.image(
+                    Assets.images.mascot.mascotTelegram.image(
                       height: 200.h,
                       fit: BoxFit.contain,
                       excludeFromSemantics: true,
