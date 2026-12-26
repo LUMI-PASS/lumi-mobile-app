@@ -20,6 +20,8 @@ import YandexMapsMobile
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     // New Year icon switch, driven by Remote Config from Dart.
     AppIconChannel.register(messenger: engineBridge.applicationRegistrar.messenger())
+    // The first-pack gift's Lock Screen countdown.
+    GiftLiveActivityChannel.register(messenger: engineBridge.applicationRegistrar.messenger())
   }
 
   /// The iOS 26 tab bar (cupertino_native's `CNTabBar`) tints icon AND label

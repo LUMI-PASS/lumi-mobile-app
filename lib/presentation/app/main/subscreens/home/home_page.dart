@@ -18,6 +18,7 @@ import 'package:lumi_pass/common/utils/home_scroll_to_top.dart';
 import 'package:lumi_pass/common/widget/auth/gradient_button.dart';
 import 'package:lumi_pass/common/constants/constants.dart';
 import 'package:lumi_pass/common/gen/assets.gen.dart';
+import 'package:lumi_pass/common/widget/gift_countdown_text.dart';
 import 'package:lumi_pass/common/widget/new_coin_price.dart';
 import 'package:lumi_pass/data/api_model/home_model/home_model.dart';
 import 'package:lumi_pass/data/api_model/unclaimed_centre/unclaimed_centre.dart';
@@ -169,22 +170,10 @@ class HomePage extends BasePage<HomeCubit, HomeBuildable, HomeListenable> {
               if (_categories(state).isNotEmpty)
                 SliverToBoxAdapter(child: _buildCategories(context, state)),
               // The first-pack gift, high on the page for whoever can still
-              // get it. No deadline on it: the gift has none, and the banner
-              // must not claim one.
+              // get it. The countdown is there only when the server sent a
+              // deadline it keeps; without one the banner claims none.
               if (watchNewCoins(context).hasFirstPackGift)
-                SliverToBoxAdapter(
-                  child: HomeTicketBanner(
-                    padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 12.h),
-                    color: AppColors.coinGold,
-                    // White cannot be read on gold.
-                    onColor: AppColors.ink,
-                    title: 'home_gift_title'.tr(
-                        args: ['${watchNewCoins(context).firstPackBonus}']),
-                    subtitle: 'home_gift_subtitle'.tr(),
-                    art: Assets.images.banner.bannerCoins,
-                    onTap: () => context.router.push(NewCoinsRoute()),
-                  ),
-                ),
+                SliverToBoxAdapter(child: _buildGiftBanner(context)),
               // New Year countdown — only while `new_year_enabled` is on. Under
               // the categories rather than on top: straight above the carousel
               // it read as a second banner.
@@ -734,6 +723,30 @@ class HomePage extends BasePage<HomeCubit, HomeBuildable, HomeListenable> {
     return HomeAdCard(
       imageUrl: _bannerSrc(banner),
       onTap: () => openBanner(banner, placement: BannerPlacement.homeAd),
+    );
+  }
+
+  Widget _buildGiftBanner(BuildContext context) {
+    final coins = watchNewCoins(context);
+    final endsAt = coins.firstPackBonusEndsAt;
+    return HomeTicketBanner(
+      padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 12.h),
+      color: AppColors.coinGold,
+      // White cannot be read on gold.
+      onColor: AppColors.ink,
+      title: 'home_gift_title'.tr(args: ['${coins.firstPackBonus}']),
+      subtitle: endsAt == null
+          ? 'home_gift_subtitle'.tr()
+          : 'home_gift_subtitle_timed'.tr(),
+      footer: endsAt == null
+          ? null
+          : GiftCountdownPill(
+              endsAt: endsAt,
+              color: AppColors.ink,
+              onColor: AppColors.coinGold,
+            ),
+      art: Assets.images.banner.bannerCoins,
+      onTap: () => context.router.push(NewCoinsRoute()),
     );
   }
 

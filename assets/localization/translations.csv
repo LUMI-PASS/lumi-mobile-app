@@ -855,6 +855,11 @@ home_coins_title,Один пакет — много занятий,Bitta paket �
 home_coins_subtitle,Купите Lumi Coin и платите коинами,Lumi Coin oling va coin bilan to‘lang,Get Lumi Coin and pay with coins
 home_gift_title,+{} Lumi Coin в подарок,+{} Lumi Coin sovg‘a,+{} Lumi Coin as a gift
 home_gift_subtitle,Купите первый пакет — бонус придёт сразу после оплаты,Birinchi paketni oling — bonus to‘lovdan so‘ng darhol tushadi,Buy your first pack and get the bonus right after payment
+home_gift_subtitle_timed,"Купите первый пакет, пока идёт время",Vaqt tugaguncha birinchi paketni oling,Buy your first pack before time runs out
+home_gift_left,Осталось {},{} qoldi,{} left
+home_gift_left_label,Осталось,Qoldi,Time left
+home_gift_cta,Получить,Olish,Get it
+home_gift_ended,Время вышло,Vaqt tugadi,Time is up
 home_saved_title,"Сохраняйте, что понравилось",Yoqqanini saqlab qo‘ying,Save what you like
 home_saved_subtitle,Всё сохранённое — в одном месте,Saqlanganlar bir joyda turadi,"Everything you saved, in one place"
 unclaimed_kind_center,Центр,Markaz,Centre
@@ -1013,3 +1018,4 @@ checkin_failed,Не удалось отметиться. Попробуйте е
 checkin_branch_not_found,Центр не найден,Markaz topilmadi,Centre not found
 new_coins_feat_bonus_title,Подарок к первому пакету,Birinchi paket sovg‘asi,First pack gift
 new_coins_feat_bonus_body,Начисляется один раз — при покупке первого пакета,Bir marta beriladi — birinchi paketni sotib olganingizda,Added once — when you buy your first pack
+new_coins_feat_bonus_until,Купите первый пакет до {},Birinchi paketni {} gacha oling,Buy your first pack by {}

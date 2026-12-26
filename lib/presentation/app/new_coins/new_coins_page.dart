@@ -339,6 +339,7 @@ class _NewCoinsPageState extends State<NewCoinsPage> {
   List<NewCoinFeature> _featuresOf(NewCoinPack pack) {
     final isMain = _catalogue.main.any((p) => p.id == pack.id);
     final bonus = isMain ? _catalogue.firstPackBonus : 0;
+    final bonusEndsAt = _catalogue.firstPackBonusEndsAt;
 
     // The price of one coin is not a row here: the pack is sold as a pack.
     return [
@@ -352,7 +353,10 @@ class _NewCoinsPageState extends State<NewCoinsPage> {
         NewCoinFeature(
           icon: Icons.card_giftcard_rounded,
           title: 'new_coins_feat_bonus_title'.tr(),
-          body: 'new_coins_feat_bonus_body'.tr(),
+          body: bonusEndsAt == null
+              ? 'new_coins_feat_bonus_body'.tr()
+              : 'new_coins_feat_bonus_until'.tr(
+                  args: [DateFormat('dd.MM, HH:mm').format(bonusEndsAt)]),
           chip: 'new_coins_amount'.tr(args: ['+${bonus.toGrouped()}']),
         ),
       if (pack.validDays > 0)

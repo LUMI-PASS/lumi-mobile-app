@@ -37,7 +37,12 @@ class HomeTicketBanner extends StatelessWidget {
     this.onColor = Colors.white,
     this.padding,
     this.height,
+    this.footer,
   });
+
+  /// Under the copy, at the bottom of the ticket: a countdown. The subtitle
+  /// gives up its third line for it.
+  final Widget? footer;
 
   /// Null is the feed's 132pt. A screen where the ticket is one block among
   /// rows, rather than a break in a feed of photos, can ask for a shorter one.
@@ -104,13 +109,17 @@ class HomeTicketBanner extends StatelessWidget {
                             Flexible(
                               child: Text(
                                 subtitle,
-                                maxLines: 3,
+                                maxLines: footer == null ? 3 : 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppText.regular14.copyWith(
                                   color: onColor.withValues(alpha: 0.9),
                                 ),
                               ),
                             ),
+                            if (footer case final footer?) ...[
+                              6.verticalSpace,
+                              footer,
+                            ],
                           ],
                         ),
                       ),

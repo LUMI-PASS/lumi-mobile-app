@@ -500,6 +500,37 @@ void main() {
   });
 
   group('NewCoinsSummary', () {
+    test('a gift with a deadline is over the moment it passes', () {
+      NewCoinsSummary ending(Duration fromNow) =>
+          const NewCoinsSummary().withCatalogue(NewCoinCatalogue.fromJson({
+            'main': [
+              {'id': 'm', 'kind': 'main', 'price': 159000, 'coins': 40},
+            ],
+            'first_pack_bonus': 10,
+            'first_pack_bonus_ends_at':
+                DateTime.now().add(fromNow).toUtc().toIso8601String(),
+          }));
+      final running = ending(const Duration(hours: 1));
+      expect(running.hasFirstPackGift, isTrue);
+      expect(running.firstPackBonusEndsAt!.isUtc, isFalse);
+      expect(running.withBalance(NewCoinBalance.empty).firstPackBonusEndsAt,
+          running.firstPackBonusEndsAt);
+      expect(ending(const Duration(seconds: -1)).hasFirstPackGift, isFalse);
+
+      final ended = running.withoutFirstPackGift();
+      expect(ended.hasFirstPackGift, isFalse);
+      expect(ended.firstPackBonusEndsAt, isNull);
+      expect(ended.onSale, isTrue);
+    });
+
+    test('no deadline from the server means none in the app', () {
+      final c = NewCoinCatalogue.fromJson(
+          {'first_pack_bonus': 10, 'first_pack_bonus_ends_at': null});
+      expect(c.firstPackBonusEndsAt, isNull);
+      expect(NewCoinCatalogue.fromJson({'first_pack_bonus': 10})
+          .firstPackBonusEndsAt, isNull);
+    });
+
     test('the first-pack gift is advertised only with a pack to buy', () {
       NewCoinsSummary of(Map<String, dynamic> json) => const NewCoinsSummary()
           .withCatalogue(NewCoinCatalogue.fromJson(json));

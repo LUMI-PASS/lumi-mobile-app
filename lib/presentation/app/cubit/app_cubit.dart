@@ -126,6 +126,11 @@ class AppCubit extends BaseCubit<AppBuildable, AppListenable> {
     }
   }
 
+  /// The gift's countdown reached zero: drop it now rather than leave a dead
+  /// offer up until the next answer from the server.
+  void endFirstPackGift() => build(
+      (b) => b.copyWith(newCoins: b.newCoins?.withoutFirstPackGift()));
+
   /// Signing out has to drop the account's state from memory too:
   /// `Storage.logout()` clears the box, but this cubit outlives the session,
   /// so without this the next account signed in on the same run would inherit

@@ -22,6 +22,7 @@ import 'package:lumi_pass/data/service/meta_service.dart';
 import 'package:lumi_pass/data/service/deeplink_service.dart';
 import 'package:lumi_pass/data/service/push_notification_manager.dart';
 import 'package:lumi_pass/data/service/app_icon_service.dart';
+import 'package:lumi_pass/data/service/first_pack_gift_countdown.dart';
 import 'package:lumi_pass/data/service/remote_config_service.dart';
 import 'package:lumi_pass/data/service/store_review_service.dart';
 import 'package:lumi_pass/data/storage/storage.dart';
@@ -233,6 +234,7 @@ class MyApp extends BasePage<AppCubit, AppBuildable, AppListenable> {
     super.init(context);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       AppUpdateService.instance.maybeShow();
+      FirstPackGiftCountdown.instance.start(getIt<AppCubit>());
     });
   }
 
@@ -243,6 +245,7 @@ class MyApp extends BasePage<AppCubit, AppBuildable, AppListenable> {
     // force. Writing it through keeps the API's language from drifting away
     // from the one on screen — see [alignLangWithLocale].
     alignLangWithLocale(context.locale.languageCode);
+    FirstPackGiftCountdown.instance.onLanguage(context.locale.languageCode);
     return DisplayWidget(
       child: ScreenUtilInit(
         designSize: const Size(414, 896),

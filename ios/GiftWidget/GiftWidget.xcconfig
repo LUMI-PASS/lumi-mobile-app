@@ -1,0 +1,4 @@
+// The extension ships the app's version, pubspec's, through Flutter's
+// generated settings. App Store Connect rejects an extension whose version
+// differs from its app's.
+#include "../Flutter/Generated.xcconfig"

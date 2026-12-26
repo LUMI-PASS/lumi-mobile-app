@@ -105,6 +105,7 @@ class NewCoinCatalogue {
     this.activityRate = 0,
     this.canBuyExtras = false,
     this.firstPackBonus = 0,
+    this.firstPackBonusEndsAt,
   });
 
   static const empty = NewCoinCatalogue();
@@ -122,6 +123,10 @@ class NewCoinCatalogue {
   /// Coins added to the buyer's FIRST main pack. 0 means there is nothing
   /// to advertise — the bonus is off, or this buyer already had it.
   final int firstPackBonus;
+
+  /// When the server really stops giving [firstPackBonus] to this buyer. Null
+  /// while the gift has no deadline — then no countdown may be shown.
+  final DateTime? firstPackBonusEndsAt;
 
   /// The whole feature hangs off this: with no main pack on sale there is
   /// no way into the system, so nothing about it is shown anywhere.
@@ -161,6 +166,8 @@ class NewCoinCatalogue {
       activityRate: _num(json['activity_rate']),
       canBuyExtras: json['can_buy_extras'] == true,
       firstPackBonus: _int(json['first_pack_bonus']),
+      firstPackBonusEndsAt:
+          DateTime.tryParse('${json['first_pack_bonus_ends_at']}')?.toLocal(),
     );
   }
 }

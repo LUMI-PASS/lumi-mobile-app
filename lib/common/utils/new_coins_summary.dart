@@ -17,6 +17,7 @@ class NewCoinsSummary {
     this.canBuyExtras = false,
     this.activityRate = 0,
     this.firstPackBonus = 0,
+    this.firstPackBonusEndsAt,
     this.mainPacks = const [],
     this.activeMainPackId,
     this.activeMainExpiresAt,
@@ -38,6 +39,9 @@ class NewCoinsSummary {
   /// Coins this buyer still gets on top of a first main pack. 0 once they have
   /// had them, or while the gift is off — the server decides which.
   final int firstPackBonus;
+
+  /// The gift's real deadline, or null while it has none.
+  final DateTime? firstPackBonusEndsAt;
 
   /// The main packs on sale, in shelf order — what [currentPack] is looked
   /// up in, and what gives it its colour.
@@ -67,7 +71,11 @@ class NewCoinsSummary {
   bool get isVisible => onSale || balance > 0;
 
   /// There is a gift to advertise, and a pack on sale to get it with.
-  bool get hasFirstPackGift => onSale && firstPackBonus > 0;
+  /// Past its deadline it is over, whatever the last answer said.
+  bool get hasFirstPackGift =>
+      onSale &&
+      firstPackBonus > 0 &&
+      (firstPackBonusEndsAt?.isAfter(DateTime.now()) ?? true);
 
   NewCoinsSummary withCatalogue(NewCoinCatalogue catalogue) => NewCoinsSummary(
         onSale: catalogue.isOnSale,
@@ -78,6 +86,7 @@ class NewCoinsSummary {
         canBuyExtras: catalogue.canBuyExtras,
         activityRate: catalogue.activityRate,
         firstPackBonus: catalogue.firstPackBonus,
+        firstPackBonusEndsAt: catalogue.firstPackBonusEndsAt,
         mainPacks: catalogue.main,
         activeMainPackId: activeMainPackId,
         activeMainExpiresAt: activeMainExpiresAt,
@@ -92,9 +101,24 @@ class NewCoinsSummary {
         canBuyExtras: canBuyExtras,
         activityRate: activityRate,
         firstPackBonus: firstPackBonus,
+        firstPackBonusEndsAt: firstPackBonusEndsAt,
         mainPacks: mainPacks,
         activeMainPackId: held.activeMainPackId,
         activeMainExpiresAt: held.activeMainExpiresAt,
+      );
+
+  /// The gift's deadline has passed: the same summary without it.
+  NewCoinsSummary withoutFirstPackGift() => NewCoinsSummary(
+        onSale: onSale,
+        balance: balance,
+        hasActiveMain: hasActiveMain,
+        nearestExpiry: nearestExpiry,
+        nearestExpiryCoins: nearestExpiryCoins,
+        canBuyExtras: canBuyExtras,
+        activityRate: activityRate,
+        mainPacks: mainPacks,
+        activeMainPackId: activeMainPackId,
+        activeMainExpiresAt: activeMainExpiresAt,
       );
 
   /// What is left once the account signs out: the shelf, with nobody's coins
@@ -116,6 +140,7 @@ class NewCoinsSummary {
       other.canBuyExtras == canBuyExtras &&
       other.activityRate == activityRate &&
       other.firstPackBonus == firstPackBonus &&
+      other.firstPackBonusEndsAt == firstPackBonusEndsAt &&
       other.activeMainPackId == activeMainPackId &&
       other.activeMainExpiresAt == activeMainExpiresAt &&
       _packsKey(other.mainPacks) == _packsKey(mainPacks);
@@ -134,6 +159,7 @@ class NewCoinsSummary {
         canBuyExtras,
         activityRate,
         firstPackBonus,
+        firstPackBonusEndsAt,
         activeMainPackId,
         activeMainExpiresAt,
         _packsKey(mainPacks),
