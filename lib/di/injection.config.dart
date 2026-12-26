@@ -93,8 +93,6 @@ import 'package:lumi_pass/presentation/auth/login/bloc/login_cubit.dart'
     as _i296;
 import 'package:lumi_pass/presentation/auth/register/cubit/register_cubit.dart'
     as _i567;
-import 'package:lumi_pass/presentation/auth/telegram/cubit/telegram_login_cubit.dart'
-    as _i1012;
 import 'package:lumi_pass/presentation/auth/verify/cubit/verify_cubit.dart'
     as _i749;
 import 'package:lumi_pass/presentation/start/onboard/cubit/onboarding_cubit.dart'
@@ -228,14 +226,12 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i652.AuthRepository>(),
           gh<_i279.Storage>(),
         ));
-    gh.factory<_i1012.TelegramLoginCubit>(() => _i1012.TelegramLoginCubit(
+    gh.factory<_i296.LoginCubit>(() => _i296.LoginCubit(
           gh<_i652.AuthRepository>(),
           gh<_i279.Storage>(),
         ));
     gh.factory<_i567.RegisterCubit>(
         () => _i567.RegisterCubit(gh<_i652.AuthRepository>()));
-    gh.factory<_i296.LoginCubit>(
-        () => _i296.LoginCubit(gh<_i652.AuthRepository>()));
     gh.factory<_i1070.ShopRepository>(
         () => _i66.ShopRepositoryImpl(gh<_i323.ShopApi>()));
     gh.factory<_i822.WalletCubit>(

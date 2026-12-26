@@ -17,17 +17,12 @@ class GradientButton extends StatelessWidget {
     this.loading = false,
     this.gradient,
     this.foreground,
-    this.outlined = false,
     this.height,
   });
 
   /// Null is the standard 50 — a smaller button among several on a card
   /// passes less.
   final double? height;
-
-  /// The secondary look: a bordered pill with no fill — the SMS button on the
-  /// login screen, under Telegram.
-  final bool outlined;
 
   /// Overrides the brand gradient — for a sheet reskinned to its host screen
   /// (see `PaymentSheetSkin`). Null is the brand pink→purple.
@@ -44,9 +39,7 @@ class GradientButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = enabled && !loading;
-    final ink = outlined
-        ? context.colors.textPrimary
-        : foreground ?? AppColors.onBrand;
+    final ink = foreground ?? AppColors.onBrand;
     return Opacity(
       opacity: enabled ? 1 : 0.45,
       child: Bouncing(
@@ -58,8 +51,7 @@ class GradientButton extends StatelessWidget {
           width: double.infinity,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            gradient: outlined ? null : gradient ?? AppGradients.brand,
-            border: outlined ? Border.all(color: context.colors.border) : null,
+            gradient: gradient ?? AppGradients.brand,
             borderRadius: BorderRadius.circular(44.r),
           ),
           child: Stack(

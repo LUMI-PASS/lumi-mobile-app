@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lumi_pass/presentation/auth/telegram/telegram_web_login.dart';
 
 @injectable
 class AuthApi {
@@ -30,16 +31,18 @@ class AuthApi {
     });
   }
 
-  /// Which Telegram bot the "Telegram orqali kirish" button should open. Asked
-  /// of the server rather than hardcoded so the bot can be swapped (test → real)
-  /// without shipping an app release.
-  Future<Response> telegramLoginLink() {
-    return _dio.get('auth/telegram/link');
+  /// The bot id Telegram's login page is opened with.
+  Future<Response> telegramLoginConfig() {
+    return _dio.get('auth/telegram/config');
   }
 
-  /// Redeems the code the bot showed the user. No phone number — not having to
-  /// type one is the point of this flow.
-  Future<Response> telegramLogin(String code) {
-    return _dio.post('auth/telegram/login', data: {'code': code.trim()});
+  /// Finishes a login made on Telegram's page. No phone number — Telegram
+  /// vouches for it.
+  Future<Response> telegramLogin(TelegramWebCode result) {
+    return _dio.post('auth/telegram/code', data: {
+      'code': result.code,
+      'code_verifier': result.codeVerifier,
+      'redirect_uri': result.redirectUri,
+    });
   }
 }

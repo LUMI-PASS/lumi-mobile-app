@@ -244,11 +244,9 @@ abstract class _$AppRouter extends RootStackRouter {
       );
     },
     LoginRoute.name: (routeData) {
-      final args = routeData.argsAs<LoginRouteArgs>(
-          orElse: () => const LoginRouteArgs());
       return AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: LoginPage(key: args.key),
+        child: const LoginPage(),
       );
     },
     MainRoute.name: (routeData) {
@@ -300,6 +298,14 @@ abstract class _$AppRouter extends RootStackRouter {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
         child: OnboardingPage(key: args.key),
+      );
+    },
+    PhoneLoginRoute.name: (routeData) {
+      final args = routeData.argsAs<PhoneLoginRouteArgs>(
+          orElse: () => const PhoneLoginRouteArgs());
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: PhoneLoginPage(key: args.key),
       );
     },
     ProfileDetailRoute.name: (routeData) {
@@ -433,14 +439,6 @@ abstract class _$AppRouter extends RootStackRouter {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
         child: const ShortsPage(),
-      );
-    },
-    TelegramLoginRoute.name: (routeData) {
-      final args = routeData.argsAs<TelegramLoginRouteArgs>(
-          orElse: () => const TelegramLoginRouteArgs());
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: TelegramLoginPage(key: args.key),
       );
     },
     TicketReceiptRoute.name: (routeData) {
@@ -1301,30 +1299,16 @@ class InterestsGridRouteArgs {
 
 /// generated route for
 /// [LoginPage]
-class LoginRoute extends PageRouteInfo<LoginRouteArgs> {
-  LoginRoute({
-    Key? key,
-    List<PageRouteInfo>? children,
-  }) : super(
+class LoginRoute extends PageRouteInfo<void> {
+  const LoginRoute({List<PageRouteInfo>? children})
+      : super(
           LoginRoute.name,
-          args: LoginRouteArgs(key: key),
           initialChildren: children,
         );
 
   static const String name = 'LoginRoute';
 
-  static const PageInfo<LoginRouteArgs> page = PageInfo<LoginRouteArgs>(name);
-}
-
-class LoginRouteArgs {
-  const LoginRouteArgs({this.key});
-
-  final Key? key;
-
-  @override
-  String toString() {
-    return 'LoginRouteArgs{key: $key}';
-  }
+  static const PageInfo<void> page = PageInfo<void>(name);
 }
 
 /// generated route for
@@ -1471,6 +1455,35 @@ class OnboardingRouteArgs {
   @override
   String toString() {
     return 'OnboardingRouteArgs{key: $key}';
+  }
+}
+
+/// generated route for
+/// [PhoneLoginPage]
+class PhoneLoginRoute extends PageRouteInfo<PhoneLoginRouteArgs> {
+  PhoneLoginRoute({
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+          PhoneLoginRoute.name,
+          args: PhoneLoginRouteArgs(key: key),
+          initialChildren: children,
+        );
+
+  static const String name = 'PhoneLoginRoute';
+
+  static const PageInfo<PhoneLoginRouteArgs> page =
+      PageInfo<PhoneLoginRouteArgs>(name);
+}
+
+class PhoneLoginRouteArgs {
+  const PhoneLoginRouteArgs({this.key});
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'PhoneLoginRouteArgs{key: $key}';
   }
 }
 
@@ -1914,35 +1927,6 @@ class ShortsRoute extends PageRouteInfo<void> {
   static const String name = 'ShortsRoute';
 
   static const PageInfo<void> page = PageInfo<void>(name);
-}
-
-/// generated route for
-/// [TelegramLoginPage]
-class TelegramLoginRoute extends PageRouteInfo<TelegramLoginRouteArgs> {
-  TelegramLoginRoute({
-    Key? key,
-    List<PageRouteInfo>? children,
-  }) : super(
-          TelegramLoginRoute.name,
-          args: TelegramLoginRouteArgs(key: key),
-          initialChildren: children,
-        );
-
-  static const String name = 'TelegramLoginRoute';
-
-  static const PageInfo<TelegramLoginRouteArgs> page =
-      PageInfo<TelegramLoginRouteArgs>(name);
-}
-
-class TelegramLoginRouteArgs {
-  const TelegramLoginRouteArgs({this.key});
-
-  final Key? key;
-
-  @override
-  String toString() {
-    return 'TelegramLoginRouteArgs{key: $key}';
-  }
 }
 
 /// generated route for

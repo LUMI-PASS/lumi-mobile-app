@@ -51,8 +51,8 @@ import 'package:lumi_pass/presentation/app/shop/shop_order_page.dart';
 import 'package:lumi_pass/presentation/app/shop/shop_page.dart';
 import 'package:lumi_pass/presentation/app/shop/shop_product_page.dart';
 import 'package:lumi_pass/presentation/auth/login/login_page.dart';
+import 'package:lumi_pass/presentation/auth/login/phone_login_page.dart';
 import 'package:lumi_pass/presentation/auth/register/register_page.dart';
-import 'package:lumi_pass/presentation/auth/telegram/telegram_login_page.dart';
 import 'package:lumi_pass/presentation/auth/verify/verify_page.dart';
 import 'package:lumi_pass/presentation/start/onboard/onboard_page.dart';
 import 'package:lumi_pass/presentation/start/welcome/welcome_page.dart';
@@ -112,9 +112,9 @@ class AppRouter extends _$AppRouter {
 
     /// Auth
     AutoRoute(page: LoginRoute.page),
+    AutoRoute(page: PhoneLoginRoute.page),
     AutoRoute(page: RegisterRoute.page),
     AutoRoute(page: VerifyRoute.page),
-    AutoRoute(page: TelegramLoginRoute.page),
 
     /// Start
     AutoRoute(page: WelcomeRoute.page),

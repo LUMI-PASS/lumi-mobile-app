@@ -310,7 +310,7 @@ fiscal_receipt_error,Не удалось загрузить чек,Chekni yuklab
 fiscal_receipt_unavailable,Чек пока недоступен,Chek hozircha mavjud emas,Receipt isn’t available yet
 fiscal_receipt_open_browser,Открыть в браузере,Brauzerda ochish,Open in browser
 select_language_subtitle,Выберите удобный для вас язык интерфейса,Siz uchun qulay interfeys tilini tanlang,Choose a comfortable interface language
-auth_title,Авторизация,Avtorizatsiya,Authorization
+auth_title,Зарегистрируйтесь,Ro‘yxatdan o‘ting,Sign up
 auth_subtitle,Введите номер телефона для входа в аккаунт,Hisobingizga kirish uchun telefon raqamingizni kiriting,Enter your phone number to sign in
 confirm_title,Подтверждение,Tasdiqlash,Confirmation
 confirm_code_sent_prefix,Код подтверждения отправлен на номер ,Tasdiqlash kodi ,We sent a confirmation code to 
@@ -504,10 +504,15 @@ card_resend_code,Отправить код снова,Kodni qayta yuborish,Resen
 distance_m,{} м,{} m,{} m
 distance_km,{} км,{} km,{} km
 sms_code_button,Получить SMS-код,SMS kod olish,Get SMS code
+sms_login_button,Войти по SMS,SMS orqali kirish,Sign in with SMS
+sms_login_option,Продолжить по SMS-коду,SMS kod orqali davom etish,Continue with an SMS code
+auth_welcome_subtitle,Войдите и выберите занятия для своего ребёнка,Hisobingizga kiring va farzandingiz uchun mashg‘ulot tanlang,Sign in and choose activities for your child
 telegram_login_button,Войти через Telegram,Telegram orqali kirish,Sign in with Telegram
 telegram_login_title,Вход через Telegram,Telegram orqali kirish,Sign in with Telegram
-telegram_login_step2,Бот пришлёт код — введите его ниже,Bot kod yuboradi — uni quyida kiriting,The bot sends you a code — enter it below
-telegram_login_open,Открыть Telegram,Telegramni ochish,Open Telegram
+telegram_login_page_failed,Не удалось открыть страницу Telegram. Проверьте интернет.,Telegram sahifasini ochib bo‘lmadi. Internetni tekshiring.,Could not open the Telegram page. Check your internet.
+telegram_login_failed,Не удалось войти через Telegram. Попробуйте ещё раз.,Telegram orqali kirib bo‘lmadi. Qayta urinib ko‘ring.,Could not sign in with Telegram. Please try again.
+telegram_login_phone_required,"Чтобы войти, разрешите Telegram передать номер телефона или войдите по SMS.",Kirish uchun Telegramda telefon raqamingizni ulashing yoki SMS orqali kiring.,"To sign in, share your phone number in Telegram or use SMS."
+telegram_login_phone_not_uzbek,Войти можно только с номером Узбекистана (+998).,Faqat O‘zbekiston raqami (+998) bilan kirish mumkin.,Only Uzbekistan numbers (+998) can sign in.
 update_force_title,Пора обновить приложение,Ilovani yangilash vaqti keldi,Time to update the app
 update_force_subtitle,"Мы добавили новые возможности и полностью обновили приложение. Установите свежую версию, чтобы пользоваться Lumi дальше.",Biz yangi imkoniyatlar qo‘shdik va ilovani to‘liq yangiladik. Lumi’dan foydalanishda davom etish uchun yangi versiyani o‘rnating.,We have added new features and rebuilt a lot under the hood. Install the latest version to keep using Lumi.
 update_optional_title,Доступна новая версия,Yangi versiya mavjud,A new version is available
@@ -947,7 +952,6 @@ notifications_empty,Нет уведомлений,Bildirishnomalar yo'q,No notif
 notifications_mark_all_read,Прочитать все,Barchasini o'qish,Mark all read
 notification_today,Сегодня,Bugun,Today
 notification_yesterday,Вчера,Kecha,Yesterday
-telegram_open_failed,Не удалось открыть Telegram,Telegramni ochib bo‘lmadi,Could not open Telegram
 server_not_responding_or_timeout,Сервер не отвечает или отвечает слишком долго. Попробуйте позже.,Server javob bermayapti yoki juda sekin javob bermoqda. Keyinroq urinib ko‘ring.,Server is not responding or taking too long. Try again later.
 telegram_login_unavailable,Вход через Telegram сейчас недоступен,Telegram orqali kirish hozircha ishlamayapti,Telegram sign-in is unavailable right now
 how_to_confirm_title,Как подтвердить посещение?,Tashrif qanday tasdiqlanadi?,How is a visit confirmed?
