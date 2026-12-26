@@ -97,6 +97,39 @@ class NewCoinPack {
   }
 }
 
+/// Where coins can be spent and what a visit typically costs in them, counted
+/// by the server from the activities on sale now. 0 = not known.
+class NewCoinReach {
+  const NewCoinReach({
+    this.branches = 0,
+    this.sportCoins = 0,
+    this.playCoins = 0,
+  });
+
+  final int branches;
+  final int sportCoins;
+  final int playCoins;
+
+  /// How many sports classes, or else playground visits, [coins] are roughly
+  /// enough for. Null unless both come to at least two: "about 1" is no
+  /// reason to buy, and "about 0" is not an answer.
+  ({int sport, int play})? visitsFor(int coins) {
+    if (sportCoins <= 0 || playCoins <= 0) return null;
+    final sport = coins ~/ sportCoins;
+    final play = coins ~/ playCoins;
+    return sport < 2 || play < 2 ? null : (sport: sport, play: play);
+  }
+
+  factory NewCoinReach.fromJson(Object? raw) {
+    if (raw is! Map) return const NewCoinReach();
+    return NewCoinReach(
+      branches: _int(raw['branches']),
+      sportCoins: _int(raw['sport_coins']),
+      playCoins: _int(raw['play_coins']),
+    );
+  }
+}
+
 /// Everything the "Lumi Coin" screen sells, in one read (`new-coins/packs`).
 class NewCoinCatalogue {
   const NewCoinCatalogue({
@@ -106,6 +139,7 @@ class NewCoinCatalogue {
     this.canBuyExtras = false,
     this.firstPackBonus = 0,
     this.firstPackBonusEndsAt,
+    this.reach = const NewCoinReach(),
   });
 
   static const empty = NewCoinCatalogue();
@@ -127,6 +161,9 @@ class NewCoinCatalogue {
   /// When the server really stops giving [firstPackBonus] to this buyer. Null
   /// while the gift has no deadline — then no countdown may be shown.
   final DateTime? firstPackBonusEndsAt;
+
+  /// What the coins are enough for, and at how many places.
+  final NewCoinReach reach;
 
   /// The whole feature hangs off this: with no main pack on sale there is
   /// no way into the system, so nothing about it is shown anywhere.
@@ -168,6 +205,7 @@ class NewCoinCatalogue {
       firstPackBonus: _int(json['first_pack_bonus']),
       firstPackBonusEndsAt:
           DateTime.tryParse('${json['first_pack_bonus_ends_at']}')?.toLocal(),
+      reach: NewCoinReach.fromJson(json['reach']),
     );
   }
 }

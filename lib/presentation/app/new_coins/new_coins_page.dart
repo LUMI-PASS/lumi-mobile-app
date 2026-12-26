@@ -342,33 +342,37 @@ class _NewCoinsPageState extends State<NewCoinsPage> {
   }
 
   /// What buying [pack] gives, row by row. A figure the server did not send
-  /// is a row left out.
+  /// is left out of its row.
   ///
   /// The first-pack gift is not a row: it is the "+N" beside the coin count,
   /// see [_giftOf]. Its timer is on Home, not here.
   List<NewCoinFeature> _featuresOf(NewCoinPack pack) {
     final isMain = _catalogue.main.any((p) => p.id == pack.id);
 
-    // The price of one coin is not a row here: the pack is sold as a pack.
+    final branches = _catalogue.reach.branches;
+
+    // How many coins and for how long are in the header already; a row says
+    // what the family gets out of them.
     return [
       NewCoinFeature(
-        icon: Icons.toll_rounded,
-        title: 'new_coins_feat_coins_title'.tr(),
-        body: 'new_coins_step3'.tr(),
-        chip: 'new_coins_amount'.tr(args: [pack.coins.toGrouped()]),
+        icon: Icons.palette_outlined,
+        title: 'new_coins_feat_choose_title'.tr(),
+        body: branches > 0
+            ? 'new_coins_feat_choose_body'.tr(args: ['$branches'])
+            : 'new_coins_feat_choose_body_plain'.tr(),
       ),
-      if (pack.validDays > 0)
-        NewCoinFeature(
-          icon: Icons.schedule_rounded,
-          title: 'new_coins_feat_valid_title'.tr(),
-          body: 'new_coins_feat_valid_body'.tr(args: ['${pack.validDays}']),
-          chip: 'new_coins_days'.tr(args: ['${pack.validDays}']),
-        ),
+      NewCoinFeature(
+        icon: Icons.family_restroom_rounded,
+        title: 'new_coins_feat_kids_title'.tr(),
+        body: 'new_coins_feat_kids_body'.tr(),
+      ),
       if (isMain)
         NewCoinFeature(
           icon: Icons.autorenew_rounded,
           title: 'new_coins_feat_carry_title'.tr(),
-          body: 'new_coins_feat_carry_body'.tr(),
+          body: pack.validDays > 0
+              ? 'new_coins_feat_carry_body_days'.tr(args: ['${pack.validDays}'])
+              : 'new_coins_feat_carry_body'.tr(),
         )
       else
         NewCoinFeature(
@@ -377,6 +381,16 @@ class _NewCoinsPageState extends State<NewCoinsPage> {
           body: 'new_coins_feat_extra_body'.tr(),
         ),
     ];
+  }
+
+  /// "About 4 sports classes or 3 playground visits" for [pack]'s coins. When
+  /// that is not known, the pack's own description, or what coins are for.
+  String _worthOf(NewCoinPack pack) {
+    final visits = _catalogue.reach.visitsFor(pack.coins);
+    if (visits == null) {
+      return pack.description ?? 'new_coins_hero_subtitle'.tr();
+    }
+    return 'new_coins_worth'.tr(args: ['${visits.sport}', '${visits.play}']);
   }
 
   @override
@@ -664,8 +678,8 @@ class _NewCoinsPageState extends State<NewCoinsPage> {
           20.kh,
           NewCoinPackFeatures(
             tone: tone,
-            title: 'new_coins_pack_includes'.tr(),
-            subtitle: pack.description ?? 'new_coins_hero_subtitle'.tr(),
+            title: 'new_coins_enough_for'.tr(args: [pack.coins.toGrouped()]),
+            subtitle: _worthOf(pack),
             features: _featuresOf(pack),
           ),
         ],

@@ -822,7 +822,6 @@ new_coins_your_balance,Ваш баланс,Balansingiz,Your balance
 new_coins_tab_mine,Мои коины,Mening coinlarim,My coins
 new_coins_hero_subtitle,Покупайте Lumi Coin пакетами и оплачивайте ими занятия,Lumi Coin paketlarini oling va mashg‘ulotlar uchun ular bilan to‘lang,Buy Lumi Coin in packs and pay for activities with them
 new_coins_intro_title,Выберите тариф,Tarifni tanlang,Choose your plan
-new_coins_step3,Оплачивайте занятия коинами вместо денег,Mashg‘ulotlar uchun pul o‘rniga coin bilan to‘lang,Pay for activities with coins instead of money
 new_coins_buy_btn,Купить,Sotib olish,Buy
 new_coins_change_btn,Сменить тариф,Tarifni o'zgartirish,Change plan
 new_coins_current_plan,Ваш текущий тариф,Joriy tarifingiz,Your current plan
@@ -830,11 +829,17 @@ new_coins_current_badge,Текущий,Joriy,Current
 new_coins_change_subscription,Сменить подписку,Obunani o'zgartirish,Change subscription
 new_coins_history_more,Показать ещё,Yana ko‘rsatish,Show more
 new_coins_tx_refund,Возврат за отменённую бронь,Bekor qilingan bron uchun qaytarildi,Refund for a cancelled booking
-new_coins_pack_includes,Что входит в пакет,Paketga nimalar kiradi,What's in the pack
+new_coins_enough_for,На что хватит {} коинов?,{} coin nimaga yetadi?,What are {} coins enough for?
+new_coins_worth,"Спортивных занятий — около {}, или посещений игровой — около {}",Taxminan {} ta sport mashg‘uloti yoki {} marta o‘yingoh,About {} sports classes or {} playground visits
+new_coins_feat_choose_title,Вы выбираете сами,O‘zingiz tanlaysiz,You choose
+new_coins_feat_choose_body,"Спорт, творчество, танцы, мастер-классы. Центров и филиалов: {}","Sport, ijod, raqs, master-klass — {} ta markaz va filialda","Sport, art, dance and workshops at {} centres and branches"
+new_coins_feat_choose_body_plain,"Спорт, творчество, танцы, мастер-классы","Sport, ijod, raqs, master-klass","Sport, art, dance and workshops"
+new_coins_feat_kids_title,Для всех ваших детей,Barcha farzandlaringiz uchun,For all your children
+new_coins_feat_kids_body,Записывайте любого ребёнка по одному пакету,Bitta paket bilan istalgan farzandingiz uchun bron qiling,Book any of your children with one pack
+new_coins_feat_carry_body_days,"Купите новый основной пакет в течение {} дн., и они перейдут на его срок","{} kun ichida yangi asosiy paket olsangiz, ular yangi muddatga o‘tadi",Buy a new main pack within {} days and they move to its date
 new_coins_feat_coins_title,Коины в пакете,Paketdagi coinlar,Coins in the pack
 new_coins_feat_valid_title,Срок действия,Amal qilish muddati,Validity
-new_coins_feat_valid_body,Коины действуют {} дн. со дня покупки,Coinlar xarid kunidan boshlab {} kun amal qiladi,Coins are valid for {} days from purchase
-new_coins_feat_carry_title,Остаток переходит дальше,Qoldiq yangi paketga o‘tadi,Leftovers carry over
+new_coins_feat_carry_title,Остаток коинов не сгорит,Qolgan coinlar kuymaydi,Unused coins are not lost
 new_coins_feat_carry_body,Купите новый основной пакет — неиспользованные коины перейдут на его срок,Yangi asosiy paket olsangiz — ishlatilmagan coinlar uning muddatiga o‘tadi,Buy a new main pack and unused coins move to its date
 new_coins_feat_extra_title,Пополнение к основному пакету,Asosiy paketga qo‘shimcha,Top-up for your main pack
 new_coins_feat_extra_body,У этих коинов свой срок действия,Bu coinlarning o‘z muddati bor,These coins keep their own deadline
