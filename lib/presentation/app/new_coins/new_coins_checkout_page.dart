@@ -418,7 +418,16 @@ class _NewCoinsCheckoutPageState extends State<NewCoinsCheckoutPage> {
               style: _value),
         ),
       _row(
-          'price_label'.tr(), Text(_pack.price.toRawUzsPrice(), style: _value)),
+          'price_label'.tr(),
+          Text.rich(
+            TextSpan(
+              children: [
+                newCoinOldPriceSpan(_pack, context.colors.textSecondary),
+                TextSpan(text: _pack.price.toRawUzsPrice()),
+              ],
+            ),
+            style: _value,
+          )),
       if (applied != null)
         _row(
           'booking_promocode_discount'.tr(),

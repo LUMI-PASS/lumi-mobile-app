@@ -407,6 +407,28 @@ class _NewCoinArtState extends State<NewCoinArt>
   }
 }
 
+/// The regular price of a discounted [pack], struck through and followed by a
+/// space, to sit in front of the price charged. Empty without a discount, so a
+/// line can always start with it.
+TextSpan newCoinOldPriceSpan(NewCoinPack pack, Color color) {
+  final old = pack.oldPrice;
+  if (old == null) return const TextSpan();
+  return TextSpan(
+    children: [
+      TextSpan(
+        text: old.toRawUzsPrice(),
+        style: TextStyle(
+          color: color,
+          fontWeight: FontWeight.w400,
+          decoration: TextDecoration.lineThrough,
+          decorationColor: color,
+        ),
+      ),
+      const TextSpan(text: '  '),
+    ],
+  );
+}
+
 /// The top of one pack's page. What the pack gives leads: the coin count is
 /// the headline, with how long the coins last beside it. The pack's name and
 /// price are labels above and below it — the price is repeated on the Buy bar,
@@ -470,11 +492,13 @@ class NewCoinPackHeader extends StatelessWidget {
           ),
         ),
         8.kh,
-        // What it costs, and for how long — "159 000 so'm / 30 kun".
+        // What it costs, and for how long — "159 000 so'm / 30 kun", with the
+        // regular price struck through in front while a discount runs.
         Text.rich(
           TextSpan(
-            text: pack.price.toRawUzsPrice(),
             children: [
+              newCoinOldPriceSpan(pack, muted),
+              TextSpan(text: pack.price.toRawUzsPrice()),
               if (pack.validDays > 0)
                 TextSpan(
                   text:
@@ -485,7 +509,9 @@ class NewCoinPackHeader extends StatelessWidget {
           // On the Text, not the span: one style for the whole line, and the
           // colour where the stage-contrast test reads it.
           style: AppText.semibold16.copyWith(color: muted),
-          maxLines: 1,
+          textAlign: TextAlign.center,
+          // Two prices and the days may need a second line on a narrow phone.
+          maxLines: pack.oldPrice == null ? 1 : 2,
           overflow: TextOverflow.ellipsis,
         ),
       ],

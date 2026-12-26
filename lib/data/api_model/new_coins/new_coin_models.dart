@@ -41,6 +41,7 @@ class NewCoinPack {
     required this.name,
     this.description,
     required this.price,
+    this.oldPrice,
     required this.coins,
     required this.validDays,
     this.pricePerCoin,
@@ -56,8 +57,12 @@ class NewCoinPack {
   final String name;
   final String? description;
 
-  /// What the pack costs, in so'm.
+  /// What the buyer pays, in so'm — a running discount is already off it.
   final num price;
+
+  /// The regular price, shown struck through beside [price]. Null when no
+  /// discount is running.
+  final num? oldPrice;
   final int coins;
 
   /// How long the coins live from the day they are bought. 0 when the pack
@@ -79,6 +84,10 @@ class NewCoinPack {
       description:
           description != null && description.isNotEmpty ? description : null,
       price: _num(json['price']),
+      // Only a price above the one charged is worth striking through.
+      oldPrice: _num(json['old_price']) > _num(json['price'])
+          ? _num(json['old_price'])
+          : null,
       coins: _int(json['coins']),
       validDays: _int(json['valid_days']),
       pricePerCoin:
