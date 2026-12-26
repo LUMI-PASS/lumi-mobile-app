@@ -10,6 +10,7 @@ import 'package:lumi_pass/common/styles/app_gradients.dart';
 import 'package:lumi_pass/common/styles/app_text_styles.dart';
 import 'package:lumi_pass/common/widget/coin_amount.dart';
 import 'package:lumi_pass/common/widget/frosted_card.dart';
+import 'package:lumi_pass/common/widget/gift_countdown_text.dart';
 import 'package:lumi_pass/data/api_model/new_coins/new_coin_models.dart';
 
 /// The balance, and the clock on it.
@@ -442,11 +443,16 @@ class NewCoinPackHeader extends StatelessWidget {
     required this.tone,
     this.isBestOffer = false,
     this.isCurrent = false,
+    this.giftCoins = 0,
   });
 
   final NewCoinPack pack;
   final NewCoinTone tone;
   final bool isBestOffer;
+
+  /// The first-pack gift on top of [pack]'s coins: "+10" beside the count.
+  /// 0 while it is not on offer.
+  final int giftCoins;
 
   /// The buyer's live tariff. Its badge takes the place of "best offer":
   /// the two side by side do not fit beside the name.
@@ -483,14 +489,20 @@ class NewCoinPackHeader extends StatelessWidget {
         // The headline: how many coins this pack puts on the balance.
         FittedBox(
           fit: BoxFit.scaleDown,
-          child: CoinAmount(
-            amount: pack.coins,
-            style: AppText.phone32.copyWith(
-              fontSize: 44.sp,
-              fontWeight: FontWeight.w800,
-              height: 1.1,
-            ),
-            color: context.colors.textPrimary,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CoinAmount(
+                amount: pack.coins,
+                style: AppText.phone32.copyWith(
+                  fontSize: 44.sp,
+                  fontWeight: FontWeight.w800,
+                  height: 1.1,
+                ),
+                color: context.colors.textPrimary,
+              ),
+              if (giftCoins > 0) ...[10.kw, _GiftBadge(coins: giftCoins)],
+            ],
           ),
         ),
         8.kh,
@@ -579,12 +591,21 @@ class NewCoinPackFeatures extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.features,
+    this.giftCoins = 0,
+    this.giftEndsAt,
   });
 
   final NewCoinTone tone;
   final String title;
   final String subtitle;
   final List<NewCoinFeature> features;
+
+  /// The first-pack gift, on a panel of its own over everything else: it is
+  /// the one thing here that can run out. 0 while it is not on offer.
+  final int giftCoins;
+
+  /// When the gift really stops being given. Null when it has no deadline.
+  final DateTime? giftEndsAt;
 
   @override
   Widget build(BuildContext context) {
@@ -597,6 +618,10 @@ class NewCoinPackFeatures extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (giftCoins > 0) ...[
+            _GiftPanel(coins: giftCoins, endsAt: giftEndsAt),
+            6.kh,
+          ],
           Container(
             padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
             decoration: BoxDecoration(
@@ -645,6 +670,96 @@ class NewCoinPackFeatures extends StatelessWidget {
                       color: context.colors.textPrimary.withValues(alpha: 0.08),
                     ),
                   _FeatureRow(feature: features[i]),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "+10" with a gift, on the gold the Home banner wears.
+class _GiftBadge extends StatelessWidget {
+  const _GiftBadge({required this.coins});
+
+  final int coins;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+      decoration: BoxDecoration(
+        color: AppColors.coinGold,
+        borderRadius: BorderRadius.circular(40.r),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.card_giftcard_rounded, size: 18.w, color: AppColors.ink),
+          4.kw,
+          Text(
+            '+${coins.toGrouped()}',
+            style: AppText.bold18.copyWith(color: AppColors.ink),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The first-pack gift at the top of the pack's card: what it is, how to get
+/// it, and — only when the server keeps a deadline — the time left.
+class _GiftPanel extends StatelessWidget {
+  const _GiftPanel({required this.coins, required this.endsAt});
+
+  final int coins;
+  final DateTime? endsAt;
+
+  @override
+  Widget build(BuildContext context) {
+    final endsAt = this.endsAt;
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+      decoration: BoxDecoration(
+        color: AppColors.coinGold,
+        borderRadius: BorderRadius.circular(24.r),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 32.w,
+            child: Icon(
+              Icons.card_giftcard_rounded,
+              size: 28.w,
+              color: AppColors.ink,
+            ),
+          ),
+          12.kw,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'home_gift_title'.tr(args: [coins.toGrouped()]),
+                  style: AppText.semibold16.copyWith(color: AppColors.ink),
+                ),
+                2.kh,
+                Text(
+                  endsAt == null
+                      ? 'new_coins_feat_bonus_body'.tr()
+                      : 'home_gift_subtitle_timed'.tr(),
+                  style: AppText.regular13
+                      .copyWith(color: AppColors.ink.withValues(alpha: 0.75)),
+                ),
+                if (endsAt != null) ...[
+                  8.kh,
+                  GiftCountdownPill(
+                    endsAt: endsAt,
+                    color: AppColors.ink,
+                    onColor: AppColors.coinGold,
+                  ),
                 ],
               ],
             ),
@@ -753,28 +868,18 @@ class NewCoinsBuyBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final dots = this.dots;
     final price = this.price;
-    return Container(
+    final stage = context.colors.coinStage;
+    final bar = Container(
+      color: stage,
       padding: EdgeInsets.fromLTRB(
         16.w,
-        36.h,
+        0,
         16.w,
         // `padding`, not `viewPadding`: on the Тарифы tab the tabs scaffold
         // runs `extendBody: true`, so Flutter reports the nav pill's height
         // here and Buy clears it. Pushed full-screen there is no pill and
         // this is the safe-area inset, exactly as before.
         16.h + MediaQuery.of(context).padding.bottom,
-      ),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          stops: const [0, 0.32, 1],
-          colors: [
-            context.colors.coinStage.withValues(alpha: 0),
-            context.colors.coinStage.withValues(alpha: 0.94),
-            context.colors.coinStage,
-          ],
-        ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -892,6 +997,26 @@ class NewCoinsBuyBar extends StatelessWidget {
           ),
         ],
       ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // The page fades out in this strip, and is gone before the dots: they
+        // and everything under them sit on solid ground, never on a row's text.
+        IgnorePointer(
+          child: Container(
+            height: 36.h,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [stage.withValues(alpha: 0), stage],
+              ),
+            ),
+          ),
+        ),
+        bar,
+      ],
     );
   }
 }

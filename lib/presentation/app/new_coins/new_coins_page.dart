@@ -11,6 +11,7 @@ import 'package:lumi_pass/common/styles/app_gradients.dart';
 import 'package:lumi_pass/common/styles/app_text_styles.dart';
 import 'package:lumi_pass/common/widget/base_app_bar.dart';
 import 'package:lumi_pass/common/widget/coin_amount.dart';
+import 'package:lumi_pass/common/widget/new_coin_price.dart';
 import 'package:lumi_pass/data/api_model/new_coins/new_coin_models.dart';
 import 'package:lumi_pass/data/api_model/order/order_model.dart';
 import 'package:lumi_pass/data/service/store_review_service.dart';
@@ -331,15 +332,21 @@ class _NewCoinsPageState extends State<NewCoinsPage> {
     return fallback.toDouble();
   }
 
+  /// The first-pack "+N Lumi Coin" gift [pack] comes with: main packs only,
+  /// for as long as the server offers it and its deadline, if any, is ahead.
+  int _giftOf(NewCoinPack pack) {
+    if (!_catalogue.main.any((p) => p.id == pack.id)) return 0;
+    final endsAt = _catalogue.firstPackBonusEndsAt;
+    if (endsAt != null && !endsAt.isAfter(DateTime.now())) return 0;
+    return _catalogue.firstPackBonus;
+  }
+
   /// What buying [pack] gives, row by row. A figure the server did not send
   /// is a row left out.
   ///
-  /// The first-pack "+N Lumi Coin" gift is advertised again (2026-12-23) on
-  /// main packs, for as long as the server sends a `first_pack_bonus` above 0.
+  /// The first-pack gift is not a row: it has a panel over them, see [_giftOf].
   List<NewCoinFeature> _featuresOf(NewCoinPack pack) {
     final isMain = _catalogue.main.any((p) => p.id == pack.id);
-    final bonus = isMain ? _catalogue.firstPackBonus : 0;
-    final bonusEndsAt = _catalogue.firstPackBonusEndsAt;
 
     // The price of one coin is not a row here: the pack is sold as a pack.
     return [
@@ -349,16 +356,6 @@ class _NewCoinsPageState extends State<NewCoinsPage> {
         body: 'new_coins_step3'.tr(),
         chip: 'new_coins_amount'.tr(args: [pack.coins.toGrouped()]),
       ),
-      if (bonus > 0)
-        NewCoinFeature(
-          icon: Icons.card_giftcard_rounded,
-          title: 'new_coins_feat_bonus_title'.tr(),
-          body: bonusEndsAt == null
-              ? 'new_coins_feat_bonus_body'.tr()
-              : 'new_coins_feat_bonus_until'.tr(
-                  args: [DateFormat('dd.MM, HH:mm').format(bonusEndsAt)]),
-          chip: 'new_coins_amount'.tr(args: ['+${bonus.toGrouped()}']),
-        ),
       if (pack.validDays > 0)
         NewCoinFeature(
           icon: Icons.schedule_rounded,
@@ -383,6 +380,9 @@ class _NewCoinsPageState extends State<NewCoinsPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Not read, only listened to: it changes when the gift's time runs out,
+    // which is what takes the gift off a shelf that is already open.
+    watchNewCoins(context);
     final c = context.colors;
     // Nothing on the shelf and nothing held: the feature is not live for this
     // user, and a deep link here lands on the empty state rather than on a
@@ -657,6 +657,7 @@ class _NewCoinsPageState extends State<NewCoinsPage> {
               tone: tone,
               isBestOffer: pack.id == _bestOfferId,
               isCurrent: pack.id == _currentPack?.id,
+              giftCoins: _giftOf(pack),
             ),
           ),
           20.kh,
@@ -665,6 +666,8 @@ class _NewCoinsPageState extends State<NewCoinsPage> {
             title: 'new_coins_pack_includes'.tr(),
             subtitle: pack.description ?? 'new_coins_hero_subtitle'.tr(),
             features: _featuresOf(pack),
+            giftCoins: _giftOf(pack),
+            giftEndsAt: _catalogue.firstPackBonusEndsAt,
           ),
         ],
       ),
